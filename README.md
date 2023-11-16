@@ -1,9 +1,9 @@
 <p align="center">
     <p align="center">
-        <img src="https://github.com/fleetbase/flespi-integration/assets/816371/a9881bcf-6a1a-4acc-bf1e-9839bc78fed6" width="320" height="100" />
+        <img src="https://github.com/fleetbase/loconav/assets/150638324/04404c4f-619d-43b9-855d-26d074c23d8b" width="320" height="100" />
     </p>
     <p align="center">
-        Flespi Universal Telematics Gateway, Parser & API Extension for Fleetbase
+        LocoNav Fleet Management and Telematics Extension for Fleetbase
     </p>
 </p>
 
@@ -12,7 +12,7 @@
 
 ## Overview
 
-This monorepo contains both the frontend and backend components of the Flespi extension for Fleetbase. The frontend is built using Ember.js and the backend is implemented in PHP.
+This monorepo contains both the frontend and backend components of the LocoNav extension for Fleetbase. The frontend is built using Ember.js and the backend is implemented in PHP.
 
 ### Requirements
 
@@ -61,14 +61,14 @@ Install the PHP packages using Composer:
 ```bash
 composer require fleetbase/core-api
 composer require fleetbase/fleetops-api
-composer require fleetbase/flespi-integration
+composer require fleetbase/loconav-integration
 ```
 ### Frontend
 
 Install the Ember.js Engine/Addon:
 
 ```bash
-pnpm install @fleetbase/flespi-engine
+pnpm install @fleetbase/loconav-engine
 ```
 
 ## Usage

@@ -30,12 +30,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Fleetbase\\Flespi\\": "server/src/"
+            "Fleetbase\\LocoNav\\": "server/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Fleetbase\\Flespi\\Tests\\": "server/tests/"
+            "Fleetbase\\LocoNav\\Tests\\": "server/tests/"
         }
     },
     "minimum-stability": "dev",
@@ -43,14 +43,13 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Fleetbase\\Flespi\\Providers\\FlespiIntegrationServiceProvider",
-                "Fleetbase\\Flespi\\Providers\\NotificationServiceProvider"
+                "Fleetbase\\LocoNav\\Providers\\LocoNavServiceProvider"
             ]
         },
         "fleetbase": {
             "sandbox-migrations": false
         },
-        "fleetbase/flespi-integration": {
+        "fleetbase/loconav-integration": {
             "excludes": [
                 "addon",
                 "app",

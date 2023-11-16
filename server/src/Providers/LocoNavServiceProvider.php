@@ -6,15 +6,15 @@ use Fleetbase\Providers\CoreServiceProvider;
 use Fleetbase\FleetOps\Providers\FleetOpsServiceProvider;
 
 if (!class_exists(CoreServiceProvider::class)) {
-    throw new \Exception('Flespi cannot be loaded without `fleetbase/core-api` installed!');
+    throw new \Exception('LocoNav cannot be loaded without `fleetbase/core-api` installed!');
 }
 
 if (!class_exists(FleetOpsServiceProvider::class)) {
-    throw new \Exception('Flespi cannot be loaded without `fleetbase/fleetops-api` installed!');
+    throw new \Exception('LocoNav cannot be loaded without `fleetbase/fleetops-api` installed!');
 }
 
 /**
- * Flespi extension service provider.
+ * LocoNav extension service provider.
  */
 class LocoNavServiceProvider extends CoreServiceProvider
 {

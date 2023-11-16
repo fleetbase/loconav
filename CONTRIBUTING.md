@@ -3,7 +3,7 @@
 ## Installation
 
 * `git clone <repository-url>`
-* `cd flespi-engine`
+* `cd loconav-engine`
 * `npm install`
 
 ## Linting
