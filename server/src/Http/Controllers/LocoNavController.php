@@ -2,15 +2,15 @@
 
 namespace Fleetbase\LocoNav\Http\Controllers;
 
+use Fleetbase\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
 class LocoNavController extends Controller
 {
-    public function welcome()
+    public function test()
     {
-        return response()->json(
-            [
-                'message' => 'LocoNav API',
-                'version' => config('loconav.api.version'),
-            ]
-        );
+        // simple test
+        $response = \Fleetbase\LocoNav\LocoNav::instance()->get('api/v1/vehicles');
+        dd($response);
     }
 }

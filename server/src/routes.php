@@ -27,7 +27,10 @@ Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1'],
                     function ($router) {
-                        $router->get('/', 'LocoNavController@welcome');
+                        $router->get('test', 'LocoNavController@test');
+                        $router->get('/vehicles', 'LocoNavController@fetchAll');
+                        $router->post('/vehicles', 'LocoNavController@create');
+                        $router->delete('vehicles/{id}', 'LocoNavController@delete');
                     }
                 );
             }
