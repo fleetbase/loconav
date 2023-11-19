@@ -186,6 +186,30 @@ class LocoNav
         return $this->request('PUT', $endpoint, $data);
     }
 
+
+    /**
+     * Make a DELETE request to LocoNav API.
+     *
+     * @param string $endpoint the API endpoint, if an array it will be treated as $params
+     * @param array  $params   the query parameters
+     *
+     * @return array|LocoNavResource the response data
+     *
+     * @throws \Exception if the HTTP request fails
+     */
+    public function delete($endpoint, array $params = [])
+    {
+        // if endpoint is the params
+        if (is_array($endpoint) && empty($params)) {
+            $params   = $endpoint;
+            $endpoint = null;
+        }
+
+        dd($endpoint, $params);
+
+        return $this->request('DELETE', $endpoint, $params);
+    }
+
     /**
      * Make an HTTP request to LocoNav API.
      *
