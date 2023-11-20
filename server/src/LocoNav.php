@@ -233,9 +233,8 @@ class LocoNav
 
         $headers = [
             'User-Authentication' => $this->authToken,
+            'Admin-Authentication' => $this->adminAuthToken,
         ];
-
-        // dd($url, $data);
 
         if (empty($data)) {
             $response = Http::withHeaders($headers)->send($method, $url);
