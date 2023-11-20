@@ -79,4 +79,18 @@ class VehicleObserver
             'meta' => json_encode($currentMetaObject)
         ]);
     }
+
+    public function getDetail(Vehicle $vehicle)
+    {
+        try {
+            $pageno = $vehicle->pageno;
+            return LocoNav::instance()->post('api/v1/vehicles?number' . $vehicle->uuid)
+                ->limit(10)->offset($pageno)
+                ->get();
+        } catch (\Exception $e) {
+            // fail in silence
+            dump($e);
+        }
+       
+    }
 }
