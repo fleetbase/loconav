@@ -233,7 +233,7 @@ class LocoNav
 
         $headers = [
             'User-Authentication' => $this->authToken,
-            'Admin-Authentication' => $this->adminAuthToken,
+            // 'Admin-Authentication' => $this->adminAuthToken,
         ];
 
         if (empty($data)) {

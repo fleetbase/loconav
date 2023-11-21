@@ -46,6 +46,7 @@
         "@fortawesome/free-solid-svg-icons": "^6.4.0",
         "ember-cli-babel": "^7.26.11",
         "ember-cli-htmlbars": "^6.1.0",
+        "ember-intl": "6.0.0-beta.6",
         "ember-wormhole": "^0.6.0"
     },
     "devDependencies": {
