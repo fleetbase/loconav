@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleetbase\LocoNav\Http\Controllers')->group(
+Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleetbase\Loconav\Http\Controllers')->group(
     function ($router) {
         /*
         |--------------------------------------------------------------------------
-        | Internal LocoNav Integration API Routes
+        | Internal Loconav Integration API Routes
         |--------------------------------------------------------------------------
         |
         | Primary internal routes for console.
@@ -27,10 +27,10 @@ Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1'],
                     function ($router) {
-                        $router->get('test', 'LocoNavController@test');
-                        $router->put('/vehicles', 'LocoNavController@update');
-                        $router->post('/create', 'LocoNavController@create');
-                        $router->delete('vehicles/{id}', 'LocoNavController@delete');
+                        $router->get('test', 'LoconavController@test');
+                        $router->put('/vehicles', 'LoconavController@update');
+                        $router->post('/create', 'LoconavController@create');
+                        $router->delete('vehicles/{id}', 'LoconavController@delete');
                         $router->get('devices', 'DeviceController@list');
                     }
                 );

@@ -1,9 +1,10 @@
 <?php
 
-namespace Fleetbase\LocoNav\Observers;
+namespace Fleetbase\Loconav\Observers;
 
 use Fleetbase\FleetOps\Models\Driver;
-use Fleetbase\LocoNav\LocoNav;
+use Fleetbase\FleetOps\Models\Vehicle;
+use Fleetbase\Loconav\Loconav;
 use Illuminate\Support\Facades\DB;
 
 class DriverObserver
@@ -11,7 +12,7 @@ class DriverObserver
     public function created(Driver $driver)
     {
         try {
-            $response = LocoNav::instance()->post('api/v1/drivers', [
+            $response = Loconav::instance()->post('api/v1/drivers', [
                 'drivers' => [
                     [
                         'name' => $driver->name,
@@ -38,7 +39,7 @@ class DriverObserver
 
     public function updated(Driver $driver)
     {
-        $response = LocoNav::instance()->put('api/v1/drivers', [
+        $response = Loconav::instance()->put('api/v1/drivers', [
             'vehicles' => [
                 [
                     'id' => $driver->getMeta('loconav_id'),
@@ -53,7 +54,7 @@ class DriverObserver
     public function deleted(Vehicle $driver)
     {
             try {
-                LocoNav::instance()->delete('api/v1/drivers?id=' . $driver->uuid);
+                Loconav::instance()->delete('api/v1/drivers?id=' . $driver->uuid);
             } catch (\Exception $e) {
                 // fail in silence
                 dump($e);

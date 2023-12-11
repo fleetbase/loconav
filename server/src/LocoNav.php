@@ -1,29 +1,29 @@
 <?php
 
-namespace Fleetbase\LocoNav;
+namespace Fleetbase\Loconav;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Class LocoNav.
+ * Class Loconav.
  *
- * API wrapper for LocoNav.
+ * API wrapper for Loconav.
  */
-class LocoNav
+class Loconav
 {
     /**
-     * Singleton instance of the LocoNav class.
+     * Singleton instance of the Loconav class.
      */
-    protected static ?LocoNav $instance = null;
+    protected static ?Loconav $instance = null;
 
     /**
      * The adapter being used to make API calls on.
      */
-    protected static ?LocoNavAdapter $adapter = null;
+    protected static ?LoconavAdapter $adapter = null;
 
     /**
-     * The resolvable LocoNav resource.
+     * The resolvable Loconav resource.
      */
     protected ?string $resolvable = null;
 
@@ -35,33 +35,36 @@ class LocoNav
     /**
      * @var string the access token for authentication
      */
-    protected string $authToken;
+    protected string $accessToken;
 
     /**
-     * @var string the base URL for the LocoNav API
+     * @var string the base URL for the Loconav API
      */
     protected string $baseUrl = 'https://marketplace.loconav.com';
 
     /**
-     * LocoNav constructor.
+     * Loconav constructor.
      *
-     * @param array $options optional configuration settings including 'auth_token' and 'base_url'
+     * @param array $options optional configuration settings including 'access_token' and 'base_url'
      */
     public function __construct(array $options = [])
+
     {
         $this->authToken = data_get($options, 'auth_token', config('loconav.auth_token'));
-        $this->baseUrl   = data_get($options, 'base_url', config('loconav.base_url', $this->baseUrl));
+        $this->adminToken = data_get($options, 'admin_token', config('loconav.admin_token'));
+        $this->userId = data_get($options, 'user_id', config('loconav.user_id'));
+        $this->baseUrl = data_get($options, 'base_url', config('loconav.base_url', $this->baseUrl));
     }
 
     /**
-     * Returns a singleton instance of the LocoNav class, optionally initialized with a resource.
+     * Returns a singleton instance of the Loconav class, optionally initialized with a resource.
      *
      * @param array       $options optional configuration options for the instance
      * @param string|null $adapter optional name of the adapter class to initialize
      *
-     * @return LocoNav the singleton instance of the LocoNav class
+     * @return Loconav the singleton instance of the Loconav class
      */
-    public static function instance(array $options = [], $adapter = null): LocoNav
+    public static function instance(array $options = [], $adapter = null): Loconav
     {
         static::$instance = new static($options);
 
@@ -91,10 +94,8 @@ class LocoNav
      * Set the Resource which should be resolved from the API response.
      *
      * @param bool $asCollection - If should resolve to a collection of Resources
-     *
-     * @return \Fleetbase\LocoNav
      */
-    public function setResolvable(string $resource, bool $asCollection = false): LocoNav
+    public function setResolvable(string $resource, bool $asCollection = false): Loconav
     {
         $this->resolvable              = $resource;
         $this->shouldResolveCollection = $asCollection;
@@ -103,12 +104,12 @@ class LocoNav
     }
 
     /**
-     * Make a GET request to LocoNav API.
+     * Make a GET request to Loconav API.
      *
      * @param string $endpoint the API endpoint, if an array it will be treated as $params
      * @param array  $params   the query parameters
      *
-     * @return array|LocoNavResource the response data
+     * @return array|LoconavResource the response data
      *
      * @throws \Exception if the HTTP request fails
      */
@@ -124,12 +125,12 @@ class LocoNav
     }
 
     /**
-     * Make a POST request to LocoNav API.
+     * Make a POST request to Loconav API.
      *
      * @param string|array $endpoint the API endpoint, if an array it will be treated as $data
      * @param array        $data     the request payload
      *
-     * @return array|LocoNavResource the response data
+     * @return array|LoconavResource the response data
      *
      * @throws \Exception if the HTTP request fails
      */
@@ -145,12 +146,12 @@ class LocoNav
     }
 
     /**
-     * Make a PATCH request to LocoNav API.
+     * Make a PATCH request to Loconav API.
      *
      * @param string|array $endpoint the API endpoint, if an array it will be treated as $data
      * @param array        $data     the request payload
      *
-     * @return array|LocoNavResource the response data
+     * @return array|LoconavResource the response data
      *
      * @throws \Exception if the HTTP request fails
      */
@@ -166,12 +167,12 @@ class LocoNav
     }
 
     /**
-     * Make a PUT request to LocoNav API.
+     * Make a PUT request to Loconav API.
      *
      * @param string|array $endpoint the API endpoint, if an array it will be treated as $data
      * @param array        $data     the request payload
      *
-     * @return array|LocoNavResource the response data
+     * @return array|LoconavResource the response data
      *
      * @throws \Exception if the HTTP request fails
      */
@@ -186,38 +187,14 @@ class LocoNav
         return $this->request('PUT', $endpoint, $data);
     }
 
-
     /**
-     * Make a DELETE request to LocoNav API.
-     *
-     * @param string $endpoint the API endpoint, if an array it will be treated as $params
-     * @param array  $params   the query parameters
-     *
-     * @return array|LocoNavResource the response data
-     *
-     * @throws \Exception if the HTTP request fails
-     */
-    public function delete($endpoint, array $params = [])
-    {
-        // if endpoint is the params
-        if (is_array($endpoint) && empty($params)) {
-            $params   = $endpoint;
-            $endpoint = null;
-        }
-
-        dd($endpoint, $params);
-
-        return $this->request('DELETE', $endpoint, $params);
-    }
-
-    /**
-     * Make an HTTP request to LocoNav API.
+     * Make an HTTP request to Loconav API.
      *
      * @param string      $method   the HTTP method
      * @param string|null $endpoint the API endpoint
      * @param array       $data     the query parameters or request payload
      *
-     * @return array|LocoNavResource the response data
+     * @return array|LoconavResource the response data
      *
      * @throws \Exception if the HTTP request fails
      */
@@ -225,7 +202,7 @@ class LocoNav
     {
         $url = $this->baseUrl;
 
-        if (static::$adapter instanceof LocoNavAdapter) {
+        if (static::$adapter instanceof LoconavAdapter) {
             $url .= '/' . static::$adapter->endpoint($endpoint);
         } elseif (is_string($endpoint)) {
             $url .= '/' . $endpoint;
@@ -233,8 +210,10 @@ class LocoNav
 
         $headers = [
             'User-Authentication' => $this->authToken,
-            // 'Admin-Authentication' => $this->adminAuthToken,
+            'Admin-Authentication' => $this->adminToken,
         ];
+
+        // dd($url, $data);
 
         if (empty($data)) {
             $response = Http::withHeaders($headers)->send($method, $url);
@@ -243,8 +222,44 @@ class LocoNav
         }
 
         if ($response instanceof \Illuminate\Http\Client\Response) {
+            if ($response->successful()) {
+                $json = $response->json();
+
+                // Handle error is errors present in response
+                if (isset($json['errors']) && !empty($json['errors'])) {
+                    $error  = Arr::first($json['errors']);
+                    $reason = data_get($error, 'reason', 'Loconav API Request Failed!');
+                    $code   = data_get($error, 'code', 0);
+
+                    throw new \Exception($reason, $code);
+                }
+
+                if ($this->resolvable) {
+                    $result = array_values(data_get($json, 'result', []));
+
+                    if ($this->shouldResolveCollection) {
+                        return collect($result)->map(function ($res) {
+                            return new $this->resolvable(static::$adapter, $res);
+                        });
+                    }
+
+                    return new $this->resolvable(static::$adapter, Arr::first($result));
+                }
+
+                return static::getResponseUsingKey($json, 'result');
+            }
+
+            // error json
             $json = $response->json();
-            return $json;
+
+            // Handle error is errors present in response
+            if (isset($json['errors']) && !empty($json['errors'])) {
+                $error  = Arr::first($json['errors']);
+                $reason = data_get($error, 'reason', 'Loconav API Request Failed!');
+                $code   = data_get($error, 'code', 0);
+
+                throw new \Exception($reason, $code);
+            }
         }
 
         throw new \Exception("HTTP request failed: {$response->status()} for {$url} - Response: {$response->body()}");
@@ -282,35 +297,5 @@ class LocoNav
 
         // Return null if the key is not found
         return $array;
-    }
-
-    /**
-     * Constructs a complete webhook URL using a base URL from configuration, a URI, and optional parameters.
-     *
-     * This method retrieves the base webhook URL from the application's configuration,
-     * appends the given URI, and if provided, appends query parameters.
-     *
-     * @param string $uri    the URI to append to the base webhook URL
-     * @param array  $params optional associative array of query parameters to append to the URL
-     *
-     * @return string the complete webhook URL
-     */
-    public static function webhookUrl(string $uri, array $params = []): string
-    {
-        $baseUri = config('LocoNav.webhook_url');
-
-        // Ensure that there are no trailing or leading slashes that could result in a malformed URL
-        $baseUri = rtrim($baseUri, '/');
-        $uri     = ltrim($uri, '/');
-
-        $completeUrl = $baseUri . '/' . $uri;
-
-        // Append query parameters if provided
-        if (!empty($params)) {
-            $query = http_build_query($params);
-            $completeUrl .= '?' . $query;
-        }
-
-        return $completeUrl;
     }
 }

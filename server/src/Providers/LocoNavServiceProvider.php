@@ -1,22 +1,22 @@
 <?php
 
-namespace Fleetbase\LocoNav\Providers;
+namespace Fleetbase\Loconav\Providers;
 
 use Fleetbase\FleetOps\Providers\FleetOpsServiceProvider;
 use Fleetbase\Providers\CoreServiceProvider;
 
 if (!class_exists(CoreServiceProvider::class)) {
-    throw new \Exception('LocoNav cannot be loaded without `fleetbase/core-api` installed!');
+    throw new \Exception('Loconav cannot be loaded without `fleetbase/core-api` installed!');
 }
 
 if (!class_exists(FleetOpsServiceProvider::class)) {
-    throw new \Exception('LocoNav cannot be loaded without `fleetbase/fleetops-api` installed!');
+    throw new \Exception('Loconav cannot be loaded without `fleetbase/fleetops-api` installed!');
 }
 
 /**
- * LocoNav extension service provider.
+ * Loconav extension service provider.
  */
-class LocoNavServiceProvider extends CoreServiceProvider
+class LoconavServiceProvider extends CoreServiceProvider
 {
     /**
      * The observers registered with the service provider.
@@ -24,7 +24,7 @@ class LocoNavServiceProvider extends CoreServiceProvider
      * @var array
      */
     public $observers = [
-        \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\LocoNav\Observers\VehicleObserver::class,
+        \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\Loconav\Observers\VehicleObserver::class,
     ];
 
     /**
@@ -56,6 +56,6 @@ class LocoNavServiceProvider extends CoreServiceProvider
         $this->registerObservers();
         $this->registerExpansionsFrom(__DIR__ . '/../Expansions');
         $this->loadRoutesFrom(__DIR__ . '/../routes.php');
-        $this->mergeConfigFrom(__DIR__ . '/../../config/LocoNav.php', 'loconav');
+        $this->mergeConfigFrom(__DIR__ . '/../../config/loconav.php', 'loconav');
     }
 }

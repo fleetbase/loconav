@@ -8,7 +8,7 @@ import LoconavDeviceManagementComponent from './components/loconav-device-manage
 const { modulePrefix } = config;
 const externalRoutes = ['console', 'extensions'];
 
-export default class LocoNavEngine extends Engine {
+export default class LoconavEngine extends Engine {
     modulePrefix = modulePrefix;
     Resolver = Resolver;
     dependencies = {
@@ -27,4 +27,4 @@ export default class LocoNavEngine extends Engine {
     };
 }
 
-loadInitializers(LocoNavEngine, modulePrefix);
+loadInitializers(LoconavEngine, modulePrefix);

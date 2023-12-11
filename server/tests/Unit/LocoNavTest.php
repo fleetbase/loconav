@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\LocoNav\Tests\Unit;
+namespace Fleetbase\Loconav\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
-class LocoNavTest extends TestCase
+class LoconavTest extends TestCase
 {
 }

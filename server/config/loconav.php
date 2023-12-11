@@ -14,5 +14,7 @@ return [
         ],
     ],
     'auth_token' => env('LOCONAV_AUTH_TOKEN'),
+    'admin_token' => env('LOCONAV_ADMIN_TOKEN'),
+    'user_id' => env('LOCONAV_USER_ID'),
     'base_url' => env('LOCONAV_BASE_URL'),
 ];
