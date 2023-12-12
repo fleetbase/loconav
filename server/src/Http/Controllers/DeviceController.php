@@ -5,25 +5,23 @@ namespace Fleetbase\Loconav\Http\Controllers;
 use Fleetbase\Loconav\Adapters\Device;
 use Fleetbase\Loconav\Resources\Command;
 use Fleetbase\Http\Controllers\Controller;
+use Fleetbase\Loconav\Loconav;
 use Illuminate\Http\Request;
 
 class DeviceController extends Controller
 {
     public function list()
     {
-        try {
-            $devices = Device::all();
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
+        $devices = Loconav::instance()->setBaseUrl('https://marketplace.loconav.com')->get('api/v1/devices');
 
         return response()->json($devices);
     }
 
-    public function get(string $id)
-    {
+    public function create(array $id, Request $request) {
+        $data = $request->all();
+
         try {
-            $device = Device::getById($id);
+            $device = Device::create($id, $data);
         } catch (\Exception $e) {
             return response()->error($e->getMessage());
         }
@@ -55,57 +53,4 @@ class DeviceController extends Controller
         return response()->json($device);
     }
 
-    public function messages(string $id)
-    {
-        try {
-            $messages = Device::messages($id);
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
-
-        return response()->json($messages);
-    }
-
-    public function commands(string $id, Request $request)
-    {
-        try {
-            $device = Device::getById($id);
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
-
-        try {
-            $commands = Device::commands($device->getAttribute('device_type_id'));
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
-
-        return response()->json($commands);
-    }
-
-    public function commandsByDeviceType(string $deviceTypeId)
-    {
-        try {
-            $commands = Device::commands($deviceTypeId);
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
-
-        return response()->json($commands);
-    }
-
-    public function sendCommand(string $id, Request $request)
-    {
-        $deviceId          = $request->input('device_id');
-        $commandName       = $request->input('command_name');
-        $commandProperties = $request->input('command_properties');
-
-        try {
-            $response = Command::execute($deviceId, $commandName, $commandProperties);
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
-        }
-
-        return response()->json($response);
-    }
 }

@@ -27,11 +27,26 @@ Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1'],
                     function ($router) {
-                        $router->get('test', 'LoconavController@test');
-                        $router->put('/vehicles', 'LoconavController@update');
-                        $router->post('/create', 'LoconavController@create');
-                        $router->delete('vehicles/{id}', 'LoconavController@delete');
-                        $router->get('devices', 'DeviceController@list');
+                        // $router->get('test', 'LoconavController@test');
+                        $router->get('/', 'LoconavController@welcome');
+                        $router->group(['middleware' => ['fleetbase.protected']], function ($router) {
+                            $router->get('settings', 'LoconavController@getSettings');
+                            $router->post('settings', 'LoconavController@saveSettings');
+                        });
+                        $router->group(
+                            ['prefix' => 'devices', 'middleware' => ['fleetbase.protected']],
+                            function ($router) {
+                                $router->post('/', 'DeviceController@create');
+                                $router->get('/', 'DeviceController@list');
+                                $router->get('{id}', 'DeviceController@get');
+                                $router->patch('{id}', 'DeviceController@update');
+                                $router->delete('{id}', 'DeviceController@delete');
+                                $router->get('{id}/messages', 'DeviceController@messages');
+                                $router->get('{id}/commands', 'DeviceController@commands');
+                                $router->get('{deviceTypeId}/commands-by-type', 'DeviceController@commandsByDeviceType');
+                                $router->post('{id}/send-command', 'DeviceController@sendCommand');
+                            }
+                        );
                     }
                 );
             }

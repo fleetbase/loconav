@@ -4,6 +4,7 @@ namespace Fleetbase\Loconav;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 /**
  * Class Loconav.
@@ -35,7 +36,17 @@ class Loconav
     /**
      * @var string the access token for authentication
      */
-    protected string $accessToken;
+    protected ?string $authToken;
+
+    /**
+     * @var string the access token for authentication
+     */
+    protected ?string $adminToken;
+
+    /**
+     * @var string the access token for authentication
+     */
+    protected ?string $userId;
 
     /**
      * @var string the base URL for the Loconav API
@@ -48,12 +59,25 @@ class Loconav
      * @param array $options optional configuration settings including 'access_token' and 'base_url'
      */
     public function __construct(array $options = [])
-
     {
         $this->authToken = data_get($options, 'auth_token', config('loconav.auth_token'));
         $this->adminToken = data_get($options, 'admin_token', config('loconav.admin_token'));
         $this->userId = data_get($options, 'user_id', config('loconav.user_id'));
-        $this->baseUrl = data_get($options, 'base_url', config('loconav.base_url', $this->baseUrl));
+        $this->baseUrl = data_get($options, 'base_url', config('loconav.base_url'));
+    }
+
+    public function setBaseUrl(string $url): self
+    {
+        $this->baseUrl = $url;
+        return $this;
+    }
+
+    protected function getBaseUrl()
+    {
+        $url = $this->baseUrl;
+        $url = rtrim($url, '/');
+
+        return $url;
     }
 
     /**
@@ -200,7 +224,7 @@ class Loconav
      */
     private function request(string $method, string $endpoint = null, array $data = [])
     {
-        $url = $this->baseUrl;
+        $url = $this->getBaseUrl();
 
         if (static::$adapter instanceof LoconavAdapter) {
             $url .= '/' . static::$adapter->endpoint($endpoint);
@@ -208,10 +232,12 @@ class Loconav
             $url .= '/' . $endpoint;
         }
 
-        $headers = [
-            'User-Authentication' => $this->authToken,
+        $headers = array_filter([
             'Admin-Authentication' => $this->adminToken,
-        ];
+            'User-Id' => $this->userId
+        ]);
+
+        // dd($headers);
 
         // dd($url, $data);
 
@@ -235,7 +261,7 @@ class Loconav
                 }
 
                 if ($this->resolvable) {
-                    $result = array_values(data_get($json, 'result', []));
+                    $result = array_values(data_get($json, 'data', []));
 
                     if ($this->shouldResolveCollection) {
                         return collect($result)->map(function ($res) {
@@ -246,7 +272,7 @@ class Loconav
                     return new $this->resolvable(static::$adapter, Arr::first($result));
                 }
 
-                return static::getResponseUsingKey($json, 'result');
+                return static::getResponseUsingKey($json, 'data');
             }
 
             // error json

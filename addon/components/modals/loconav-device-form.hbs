@@ -4,7 +4,12 @@
             <label>
                 Select device
             </label>
-
+            <LoconavDeviceSelect
+                @onDeviceSelected={{@options.onDeviceSelected}}
+                class="w-full form-input form-select form-datalist"
+                @value={{@options.vehicle.vehicle_devices}}
+                placeholder="Device"
+            />
         </div>
         <div class="input-group">
             <label>
