@@ -25,6 +25,7 @@ class LoconavServiceProvider extends CoreServiceProvider
      */
     public $observers = [
         \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\Loconav\Observers\VehicleObserver::class,
+        \Fleetbase\FleetOps\Models\VehicleDevice::class => \Fleetbase\Loconav\Observers\VehicleDeviceObserver::class,
     ];
 
     /**

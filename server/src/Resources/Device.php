@@ -42,4 +42,20 @@ class Device extends LoconavResource
     {
         return $this->adapter->hasStream($this->id, $streamId);
     }
+
+    public function assign(string $vehicleNumber)
+    {
+        return $this->adapter->assign($this->id, $vehicleNumber);
+    }
+
+    public function unassign()
+    {
+        return $this->adapter->unassign($this->id);
+    }
+
+    public function assignForce(string $vehicleNumber)
+    {
+        return $this->adapter->assignForce($this->id, $vehicleNumber);
+    }
+    
 }

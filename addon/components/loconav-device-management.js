@@ -54,6 +54,7 @@ export default class LoconavDeviceManagementComponent extends Component {
                     device_id: get(loconavDevice, 'id'),
                     serial_number: get(loconavDevice, 'serial_number'),
                     device_type: get(loconavDevice, 'device_type.id'),
+                    action : get(loconavDevice, 'action')
                 });
             },
             deviceLocationSelect: this.deviceLocationSelect,

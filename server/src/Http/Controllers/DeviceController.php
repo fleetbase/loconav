@@ -12,12 +12,13 @@ class DeviceController extends Controller
 {
     public function list()
     {
-        $devices = Loconav::instance()->setBaseUrl('https://marketplace.loconav.com')->get('api/v1/devices');
+        $devices = Loconav::instance()->get('api/v1/devices');
 
         return response()->json($devices);
     }
 
-    public function create(array $id, Request $request) {
+    public function create(array $id, Request $request)
+    {
         $data = $request->all();
 
         try {
@@ -30,17 +31,46 @@ class DeviceController extends Controller
     }
 
     public function update(string $id, Request $request)
-    {
-        $data = $request->all();
+{
+    $data = $request->all();
 
-        try {
-            $device = Device::update($id, $data);
-        } catch (\Exception $e) {
-            return response()->error($e->getMessage());
+    if (!isset($data['vehicles']) || !is_array($data['vehicles'])) {
+        return response()->json(['error' => 'Invalid request format.'], 400);
+    }
+
+    $vehicles = $data['vehicles'];
+
+    foreach ($vehicles as $vehicle) {
+        if (!isset($vehicle['vehicle_number'], $vehicle['action'])) {
+            return response()->json(['error' => 'Invalid vehicle entry.'], 400);
         }
 
-        return response()->json($device);
+        $action = strtoupper($vehicle['action']);
+
+        try {
+            switch ($action) {
+                case 'ASSIGN':
+                    $device = Device::assign($id, $vehicle['device_id']);
+                    break;
+
+                case 'UN_ASSIGN':
+                    $device = Device::unassign($id);
+                    break;
+
+                case 'ASSIGN_FORCE':
+                    $device = Device::assignForce($id, $vehicle['device_id']);
+                    break;
+
+                default:
+                    return response()->json(['error' => 'Invalid action.'], 400);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
+
+    return response()->json(['message' => 'Devices updated successfully.']);
+}
 
     public function delete(string $id)
     {
@@ -52,5 +82,4 @@ class DeviceController extends Controller
 
         return response()->json($device);
     }
-
 }

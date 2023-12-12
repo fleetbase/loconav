@@ -144,4 +144,70 @@ class Device extends LoconavAdapter
 
         return null;
     }
+    /**
+     * Assign a device to a vehicle.
+     *
+     * @param string $deviceId       the ID of the device to assign
+     * @param string $vehicleNumber  the vehicle number to which the device will be assigned
+     *
+     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+     */
+    public static function assign(string $deviceId, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    {
+        $data = [
+            'vehicles' => [
+                [
+                    'vehicle_number' => $vehicleNumber,
+                    'device_id' => $deviceId,
+                    'action' => 'ASSIGN',
+                ],
+            ],
+        ];
+
+        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
+    }
+
+    /**
+     * Unassign a device from a vehicle.
+     *
+     * @param string $deviceId the ID of the device to unassign
+     *
+     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+     */
+    public static function unassign(string $deviceId): ?\Fleetbase\Loconav\Resources\Device
+    {
+        $data = [
+            'vehicles' => [
+                [
+                    'device_id' => $deviceId,
+                    'action' => 'UN_ASSIGN',
+                ],
+            ],
+        ];
+
+        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
+    }
+
+    /**
+     * Assign a device to a vehicle forcefully.
+     *
+     * @param string $deviceId       the ID of the device to assign forcefully
+     * @param string $vehicleNumber  the vehicle number to which the device will be forcefully assigned
+     *
+     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+     */
+    public static function assignForce(string $deviceId, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    {
+        $data = [
+            'vehicles' => [
+                [
+                    'vehicle_number' => $vehicleNumber,
+                    'device_id' => $deviceId,
+                    'action' => 'ASSIGN_FORCE',
+                ],
+            ],
+        ];
+
+        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
+    }
 }

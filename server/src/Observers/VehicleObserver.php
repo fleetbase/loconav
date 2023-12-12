@@ -17,45 +17,42 @@ class VehicleObserver
     public function created(Vehicle $vehicle)
     {
         try {
-            $response = $this->sendApiRequest('post', 'api/v1/vehicles', [
-                'vehicles' => [
-                    [
-                        'number' => $vehicle->uuid,
-                        'chassis_number' => $vehicle->plate_number,
-                        'make' => $vehicle->make,
-                        'model' => (int) $vehicle->year,
-                        'provider' => [
-                            'name' => 'Fleetbase',
-                            'enabled' => true,
+            $loconavId = $vehicle->getMeta('loconav_id');
+
+            if (!$loconavId) {
+                // If loconav_id is not present, create a new record
+                $response = $this->sendApiRequest('post', 'api/v1/vehicles', [
+                    'vehicles' => [
+                        [
+                            'number' => $vehicle->uuid,
+                            'chassis_number' => $vehicle->plate_number,
+                            'make' => $vehicle->make,
+                            'model' => (int) $vehicle->year,
+                            'provider' => [
+                                'name' => 'Fleetbase',
+                                'enabled' => true,
+                            ],
                         ],
                     ],
-                ],
-            ]);
+                ]);
 
-            if ($response && data_get($response, 'status') === true) {
-                $loconavVehicle = data_get($response, 'data.vehicles.0');
-
-                if ($loconavVehicle) {
-                    $this->updateVehicleMeta($vehicle, [
-                        'loconav_enabled' => true,
-                        'loconav_id' => data_get($loconavVehicle, 'id'),
-                    ]);
+                if ($response) {
+                    $loconavVehicle = data_get($response, 'vehicles.0');
+                    if ($loconavVehicle) {
+                        $this->updateVehicleMeta($vehicle, [
+                            'loconav_enabled' => true,
+                            'loconav_id' => data_get($loconavVehicle, 'id'),
+                            'loconav_number' => data_get($loconavVehicle, 'number'),
+                        ]);
+                    }
                 }
+            } else {
+                // If loconav_id is present, update the existing record
+                $this->updated($vehicle);
             }
         } catch (\Exception $e) {
             // Log or handle the exception based on your strategy.
         }
-    }
-
-    // Original method name is updatevehiclemeta
-    public function updateVehicleMeta(Vehicle $vehicle, array $data = [])
-    {
-        $currentMetaObject = data_get($vehicle, 'meta', []);
-        $currentMetaObject = array_merge($currentMetaObject, $data);
-
-        return DB::table('vehicles')->where('uuid', $vehicle->uuid)->update([
-            'meta' => json_encode($currentMetaObject)
-        ]);
     }
 
     /**
@@ -67,27 +64,40 @@ class VehicleObserver
     public function updated(Vehicle $vehicle)
     {
         try {
-            $this->sendApiRequest('put', 'api/v1/vehicles', [
-                'vehicles' => [
-                    [
-                        'id' => $vehicle->getMeta('loconav_id'),
-                        'number' => $vehicle->uuid,
-                        'chassis_number' => $vehicle->plate_number,
-                        'make' => $vehicle->make,
-                        'model' => (int) $vehicle->year,
-                        'provider' => [
-                            'name' => 'Fleetbase',
-                            'enabled' => true,
+            $loconavId = $vehicle->getMeta('loconav_id');
+
+            if ($loconavId) {
+                $this->sendApiRequest('put', 'api/v1/vehicles', [
+                    'vehicles' => [
+                        [
+                            'id' => $loconavId,
+                            'number' => $vehicle->uuid,
+                            'chassis_number' => $vehicle->plate_number,
+                            'make' => $vehicle->make,
+                            'model' => (int) $vehicle->year,
+                            'provider' => [
+                                'name' => 'Fleetbase',
+                                'enabled' => true,
+                            ],
                         ],
                     ],
-                ],
-            ]);
+                ]);
+            }
         } catch (\Exception $e) {
             // Log or handle the exception based on your strategy.
         }
     }
 
-    // Other methods remain unchanged...
+    // Original method name is updatevehiclemeta
+    private function updateVehicleMeta(Vehicle $vehicle, array $data = [])
+    {
+        $currentMetaObject = data_get($vehicle, 'meta', []);
+        $currentMetaObject = array_merge($currentMetaObject, $data);
+
+        return DB::table('vehicles')->where('uuid', $vehicle->uuid)->update([
+            'meta' => json_encode($currentMetaObject)
+        ]);
+    }
 
     /**
      * Send an API request.
