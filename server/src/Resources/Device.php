@@ -57,5 +57,4 @@ class Device extends LoconavResource
     {
         return $this->adapter->assignForce($this->id, $vehicleNumber);
     }
-    
 }

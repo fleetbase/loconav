@@ -12,6 +12,7 @@ export default class LoconavDeviceManagementComponent extends Component {
     @service fetch;
     @service hostRouter;
     @service universe;
+    @service loconav;
     @tracked devices = [];
     @tracked deviceLocations = getDeviceLocations();
 
@@ -54,7 +55,7 @@ export default class LoconavDeviceManagementComponent extends Component {
                     device_id: get(loconavDevice, 'id'),
                     serial_number: get(loconavDevice, 'serial_number'),
                     device_type: get(loconavDevice, 'device_type.id'),
-                    action : get(loconavDevice, 'action')
+                    action : []
                 });
             },
             deviceLocationSelect: this.deviceLocationSelect,
@@ -66,6 +67,8 @@ export default class LoconavDeviceManagementComponent extends Component {
                     .then((device) => {
                         this.notifications.success(`New device (${device.device_name} [${device.device_id}]) added to vehicle.`);
                         this.devices.pushObject(setupLoconavDevice(device));
+                        this.loconav.assignDevice(device);
+                        this.loadDevicesForVehicle();
                     })
                     .catch((error) => {
                         this.notifications.serverError(error);
@@ -85,6 +88,7 @@ export default class LoconavDeviceManagementComponent extends Component {
                     .destroyRecord()
                     .then(() => {
                         this.notifications.success(`Device ${device.device_name} deleted.`);
+                        this.loconav.unassignDevice(device);
                         this.devices.removeObject(device);
                         this.loadDevicesForVehicle();
                     })
