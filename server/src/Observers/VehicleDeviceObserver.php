@@ -3,7 +3,6 @@
 namespace Fleetbase\Loconav\Observers;
 
 use Fleetbase\FleetOps\Models\VehicleDevice;
-use Fleetbase\Loconav\Loconav;
 
 class VehicleDeviceObserver
 {
@@ -16,8 +15,15 @@ class VehicleDeviceObserver
     public function created(VehicleDevice $vehicleDevice)
     {
         try {
-            $this->assignDevice($vehicleDevice);
-        } catch (\Exception $e) {
+            $vehicleDevice->getVehicle(function ($vehicle) use ($vehicleDevice) {
+                $vehicle->assignLoconavDevice($vehicleDevice);
+            });
+        } catch (\Throwable $e) {
+            VehicleDevice::withoutEvents(function () use ($vehicleDevice) {
+                $vehicleDevice->delete();
+            });
+
+            throw $e;
         }
     }
 
@@ -30,68 +36,11 @@ class VehicleDeviceObserver
     public function deleted(VehicleDevice $vehicleDevice)
     {
         try {
-            $this->unassignDevice($vehicleDevice);
-        } catch (\Exception $e) {
+            $vehicleDevice->getVehicle(function ($vehicle) use ($vehicleDevice) {
+                $vehicle->unassignLoconavDevice($vehicleDevice);
+            });
+        } catch (\Throwable $e) {
+            // do nothing
         }
-    }
-
-    /**
-     * Assign a device to a vehicle.
-     *
-     * @param VehicleDevice $vehicleDevice
-     * @return void
-     */
-    private function assignDevice(VehicleDevice $vehicleDevice)
-    {
-        $deviceId = $vehicleDevice->device_id;
-        $vehicleNumber = $vehicleDevice->vehicle_number;
-
-        $data = [
-            'vehicles' => [
-                [
-                    'vehicle_number' => $vehicleNumber,
-                    'device_id' => $deviceId,
-                    'action' => 'ASSIGN',
-                ],
-            ],
-        ];
-
-        $this->sendApiRequest('put', 'devices/action', $data);
-    }
-
-    /**
-     * Unassign a device from a vehicle.
-     *
-     * @param VehicleDevice $vehicleDevice
-     * @return void
-     */
-    private function unassignDevice(VehicleDevice $vehicleDevice)
-    {
-        $deviceId = $vehicleDevice->device_id;
-
-        $data = [
-            'vehicles' => [
-                [
-                    'device_id' => $deviceId,
-                    'action' => 'UN_ASSIGN',
-                ],
-            ],
-        ];
-
-        $this->sendApiRequest('put', 'devices/action', $data);
-    }
-
-    /**
-     * Send an API request to Loconav.
-     *
-     * @param string $method
-     * @param string $endpoint
-     * @param array $data
-     * @return void
-     */
-    private function sendApiRequest(string $method, string $endpoint, array $data)
-    {
-        // Additional logic for authentication or headers if needed
-        Loconav::instance()->{$method}($endpoint, $data);
     }
 }

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+
 Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleetbase\Loconav\Http\Controllers')->group(
     function ($router) {
         /*
@@ -27,7 +28,7 @@ Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleet
                 $router->group(
                     ['prefix' => 'v1'],
                     function ($router) {
-                        // $router->get('test', 'LoconavController@test');
+                        $router->get('test', 'LoconavController@test');
                         $router->get('/', 'LoconavController@welcome');
                         $router->group(['middleware' => ['fleetbase.protected']], function ($router) {
                             $router->get('settings', 'LoconavController@getSettings');

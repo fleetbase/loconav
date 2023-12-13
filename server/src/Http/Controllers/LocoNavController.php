@@ -2,19 +2,21 @@
 
 namespace Fleetbase\Loconav\Http\Controllers;
 
-use Fleetbase\Loconav\Adapters\Stream;
+use Fleetbase\Loconav\Adapters\Device;
 use Fleetbase\Http\Controllers\Controller;
 use Fleetbase\Models\Setting;
 use Illuminate\Http\Request;
 
 class LoconavController extends Controller
 {
-    // public function test()
-    // {
-    //     // simple test
-    //     $response = \Fleetbase\Loconav\Loconav::instance()->get('api/v1/vehicles');
-    //     dd($response);
-    // }
+    public function test()
+    {
+        $deviceId = '0350612076405115';
+        $vehicleNumber = 'FE1D41E1-7A95-4216-8F87-20C06D33E16E';
+        // test unassign device
+        $unassignResponse = Device::assign($deviceId, $vehicleNumber);
+        dd($unassignResponse);
+    }
 
     public function welcome()
     {

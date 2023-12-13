@@ -14,7 +14,7 @@ class Device extends LoconavAdapter
     /**
      * The endpoint URL segment for the Device resource.
      */
-    public string $endpoint = 'gw/devices';
+    public string $endpoint = 'devices';
 
     /**
      * Fetch all devices with optional parameters.
@@ -25,44 +25,19 @@ class Device extends LoconavAdapter
      */
     public static function all(array $params = []): ?\Illuminate\Support\Collection
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class, true)->get('all', $params);
+        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class, true)->get('/', $params);
     }
 
     /**
-     * Create a new device using the provided data.
+     * Update devices with provided data payload.
      *
-     * @param array $data the data to use for creating the device
-     *
-     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
-     */
-    public static function create(array $data = []): ?\Fleetbase\Loconav\Resources\Device
-    {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->post($data);
-    }
-
-    /**
-     * Update a device using the provided ID and data.
-     *
-     * @param string $id   the ID of the device to update
      * @param array  $data the data to use for updating the device
      *
      * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
      */
-    public static function update(string $id, array $data = []): ?\Fleetbase\Loconav\Resources\Device
+    public static function update(array $data = []): ?\Fleetbase\Loconav\Resources\Device
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->patch($id, $data);
-    }
-
-    /**
-     * Delete a device using the provided ID.
-     *
-     * @param string $id the ID of the device to delete
-     *
-     * @return \Fleetbase\Loconav\Resources\Device the result from the Loconav API
-     */
-    public static function delete(string $id): ?\Fleetbase\Loconav\Resources\Device
-    {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->delete($id);
+        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class, true)->put('/', $data);
     }
 
     /**
@@ -74,91 +49,40 @@ class Device extends LoconavAdapter
      */
     public static function getById(string $id): ?\Fleetbase\Loconav\Resources\Device
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->get($id);
-    }
-
-    /**
-     * Fetch messages for a device by its ID.
-     *
-     * @param string $id the ID of the device to fetch messages for
-     *
-     * @return \Illuminate\Support\Collection|null the response data from the Loconav API
-     */
-    public static function messages(string $id): ?\Illuminate\Support\Collection
-    {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Message::class, true)->get($id . '/messages');
-    }
-
-    /**
-     * Fetch all streams for a device by its ID.
-     *
-     * @param string $id the ID of the device to fetch messages for
-     *
-     * @return \Illuminate\Support\Collection|null the response data from the Loconav API
-     */
-    public static function streams(string $id, array $params = []): ?\Illuminate\Support\Collection
-    {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Stream::class, true)->setEndpoint('gw/streams/all/devices')->get($id, $params);
-    }
-
-    /**
-     * Checks if a stream with the specified ID exists for the given device.
-     *
-     * This method utilizes the `streams` method to obtain a collection of streams
-     * for the specified device ID, and then employs the `contains` method on the
-     * collection to determine if a stream with the specified stream ID exists within
-     * that collection.
-     *
-     * @param string $deviceId the ID of the device
-     * @param string $streamId the ID of the stream to look for
-     *
-     * @return bool true if a stream with the specified ID exists for the given device, false otherwise
-     */
-    public static function hasStream(string $deviceId, string $streamId): bool
-    {
-        return static::streams($deviceId)->contains(function ($stream) use ($streamId) {
-            return (int) $stream->getAttribute('stream_id') === (int) $streamId;
+        return static::all()->first(function ($device) use ($id) {
+            return data_get($device, 'id') === $id;
         });
     }
 
     /**
-     * Retrieves the commands available for a specified device type.
+     * Get a device by its Serial Number.
      *
-     * This method fetches the commands from the Loconav API endpoint for the given device type.
+     * @param string $serialNumber the Serial Number of the device to fetch
      *
-     * @param string $deviceType the type of the device for which to retrieve commands
-     *
-     * @return mixed the commands available for the specified device type
+     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
      */
-    public static function commands(string $deviceType): ?\Illuminate\Support\Collection
+    public static function getBySerialNumber(string $serialNumber): ?\Fleetbase\Loconav\Resources\Device
     {
-        $response = static::use(static::class)->setEndpoint('gw/channel-protocols/all/device-types')->get($deviceType, ['fields' => 'commands']);
-        $commands = static::getResponseUsingKey($response, 'commands');
-
-        // resolve into command resources
-        if (is_array($commands)) {
-            return collect($commands)->map(function ($command) {
-                return new \Fleetbase\Loconav\Resources\Command(new \Fleetbase\Loconav\LoconavAdapter(), $command);
-            });
-        }
-
-        return null;
+        return static::all()->first(function ($device) use ($serialNumber) {
+            return data_get($device, 'serial_number') === $serialNumber;
+        });
     }
+
     /**
      * Assign a device to a vehicle.
      *
-     * @param string $deviceId       the ID of the device to assign
+     * @param string $deviceSerialNumber  the Serial Number of the device to assign
      * @param string $vehicleNumber  the vehicle number to which the device will be assigned
      *
      * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
      */
-    public static function assign(string $deviceId, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    public static function assign(string $deviceSerialNumber, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
     {
         $data = [
             'vehicles' => [
                 [
                     'vehicle_number' => $vehicleNumber,
-                    'device_id' => $deviceId,
+                    'device_id' => $deviceSerialNumber,
                     'action' => 'ASSIGN',
                 ],
             ],
@@ -170,16 +94,18 @@ class Device extends LoconavAdapter
     /**
      * Unassign a device from a vehicle.
      *
-     * @param string $deviceId the ID of the device to unassign
+     * @param string $deviceSerialNumber  the Serial Number of the device to assign
+     * @param string $vehicleNumber  the vehicle number to which the device will be assigned
      *
      * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
      */
-    public static function unassign(string $deviceId): ?\Fleetbase\Loconav\Resources\Device
+    public static function unassign(string $deviceSerialNumber, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
     {
         $data = [
             'vehicles' => [
                 [
-                    'device_id' => $deviceId,
+                    'vehicle_number' => $vehicleNumber,
+                    'device_id' => $deviceSerialNumber,
                     'action' => 'UN_ASSIGN',
                 ],
             ],
@@ -191,18 +117,18 @@ class Device extends LoconavAdapter
     /**
      * Assign a device to a vehicle forcefully.
      *
-     * @param string $deviceId       the ID of the device to assign forcefully
+     * @param string $deviceSerialNumber  the Serial Number of the device to assign
      * @param string $vehicleNumber  the vehicle number to which the device will be forcefully assigned
      *
      * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
      */
-    public static function assignForce(string $deviceId, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    public static function forceAssign(string $deviceSerialNumber, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
     {
         $data = [
             'vehicles' => [
                 [
                     'vehicle_number' => $vehicleNumber,
-                    'device_id' => $deviceId,
+                    'device_id' => $deviceSerialNumber,
                     'action' => 'ASSIGN_FORCE',
                 ],
             ],

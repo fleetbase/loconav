@@ -2,6 +2,7 @@
 
 namespace Fleetbase\Loconav;
 
+use Fleetbase\Support\Utils;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -54,6 +55,11 @@ class Loconav
     protected string $baseUrl = 'https://marketplace.loconav.com';
 
     /**
+     * @var string the namespace for the Loconav API
+     */
+    protected string $namespace = 'api/v1';
+
+    /**
      * Loconav constructor.
      *
      * @param array $options optional configuration settings including 'access_token' and 'base_url'
@@ -72,10 +78,17 @@ class Loconav
         return $this;
     }
 
+    public function setNamespace(string $namespace): self
+    {
+        $this->namespace = $namespace;
+        return $this;
+    }
+
     protected function getBaseUrl()
     {
         $url = $this->baseUrl;
         $url = rtrim($url, '/');
+        $url = $url . '/' . rtrim($this->namespace, '/');
 
         return $url;
     }
@@ -107,7 +120,7 @@ class Loconav
      *
      * @return mixed the initialized resource instance
      */
-    public static function use($adapter, array $options = [])
+    public static function use($adapter, array $options = []): \Fleetbase\Loconav\LoconavAdapter
     {
         static::$adapter = new $adapter($options);
 
@@ -238,7 +251,6 @@ class Loconav
         ]);
 
         // dd($headers);
-
         // dd($url, $data);
 
         if (empty($data)) {
@@ -247,45 +259,46 @@ class Loconav
             $response = Http::withHeaders($headers)->{$method}($url, $data);
         }
 
-        if ($response instanceof \Illuminate\Http\Client\Response) {
-            if ($response->successful()) {
-                $json = $response->json();
-
-                // Handle error is errors present in response
-                if (isset($json['errors']) && !empty($json['errors'])) {
-                    $error  = Arr::first($json['errors']);
-                    $reason = data_get($error, 'reason', 'Loconav API Request Failed!');
-                    $code   = data_get($error, 'code', 0);
-
-                    throw new \Exception($reason, $code);
-                }
-
-                if ($this->resolvable) {
-                    $result = array_values(data_get($json, 'data', []));
-
-                    if ($this->shouldResolveCollection) {
-                        return collect($result)->map(function ($res) {
-                            return new $this->resolvable(static::$adapter, $res);
-                        });
-                    }
-
-                    return new $this->resolvable(static::$adapter, Arr::first($result));
-                }
-
-                return static::getResponseUsingKey($json, 'data');
-            }
-
-            // error json
+        if ($response->successful()) {
             $json = $response->json();
 
-            // Handle error is errors present in response
-            if (isset($json['errors']) && !empty($json['errors'])) {
-                $error  = Arr::first($json['errors']);
-                $reason = data_get($error, 'reason', 'Loconav API Request Failed!');
-                $code   = data_get($error, 'code', 0);
+            if ($this->resolvable) {
+                $result = array_values(data_get($json, 'data', []));
 
-                throw new \Exception($reason, $code);
+                if ($this->shouldResolveCollection) {
+                    return collect($result)->map(function ($res) {
+                        return new $this->resolvable(static::$adapter, $res);
+                    });
+                }
+
+                return new $this->resolvable(static::$adapter, Arr::first($result));
             }
+
+            return static::getResponseUsingKey($json, 'data');
+        }
+
+        // error json
+        $json = $response->json();
+
+        // Handle error is errors present in response
+        if (isset($json['error'])) {
+            $reason = data_get($json, 'error', 'Loconav API Request failed.');
+            $code   = data_get($json, 'status', $response->status());
+
+            // if the json error is a json string
+            if (Utils::isJson($json['error'])) {
+                $errorResponse = json_decode($json['error']);
+
+                if (is_object($errorResponse)) {
+                    $reason = data_get($errorResponse, 'error');
+
+                    if (!$reason) {
+                        $reason = data_get($errorResponse, 'message.error');
+                    }
+                }
+            }
+
+            throw new \Exception($reason, $code);
         }
 
         throw new \Exception("HTTP request failed: {$response->status()} for {$url} - Response: {$response->body()}");

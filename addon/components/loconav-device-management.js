@@ -5,6 +5,7 @@ import { action, get } from '@ember/object';
 import injectEngineService from '@fleetbase/ember-core/utils/inject-engine-service';
 import getDeviceLocations from '../utils/get-device-locations';
 import setupLoconavDevice from '../utils/setup-loconav-device';
+
 export default class LoconavDeviceManagementComponent extends Component {
     @service store;
     @service modalsManager;
@@ -24,10 +25,10 @@ export default class LoconavDeviceManagementComponent extends Component {
 
     loadDevicesForVehicle() {
         const { vehicle } = this.args;
-        const deviceProvider = 'loconav'
+        const deviceProvider = 'loconav';
 
-        this.loconav.loadDevicesForVehicle(vehicle.id).then((devices) => {
-            this.devices = devices.filter(device => device.device_provider === deviceProvider);
+        this.loconav.loadDevicesForVehicle(vehicle).then((devices) => {
+            this.devices = devices;
         });
     }
 
@@ -55,7 +56,6 @@ export default class LoconavDeviceManagementComponent extends Component {
                     device_id: get(loconavDevice, 'id'),
                     serial_number: get(loconavDevice, 'serial_number'),
                     device_type: get(loconavDevice, 'device_type.id'),
-                    action : []
                 });
             },
             deviceLocationSelect: this.deviceLocationSelect,

@@ -2,6 +2,7 @@
 
 namespace Fleetbase\Loconav\Providers;
 
+use Fleetbase\FleetOps\Models\Vehicle;
 use Fleetbase\FleetOps\Providers\FleetOpsServiceProvider;
 use Fleetbase\Providers\CoreServiceProvider;
 

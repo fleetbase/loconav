@@ -40,7 +40,8 @@ class LoconavAdapter extends Loconav
      */
     public function endpoint(string $segments = null)
     {
-        return $segments ? $this->endpoint . '/' . $segments : $this->endpoint;
+        $endpoint = $segments ? $this->endpoint . '/' . $segments : $this->endpoint;
+        return rtrim($endpoint, '/');
     }
 
     /**
