@@ -250,9 +250,6 @@ class Loconav
             'User-Id' => $this->userId
         ]);
 
-        // dd($headers);
-        // dd($url, $data);
-
         if (empty($data)) {
             $response = Http::withHeaders($headers)->send($method, $url);
         } else {
@@ -263,29 +260,33 @@ class Loconav
             $json = $response->json();
 
             if ($this->resolvable) {
-                $result = array_values(data_get($json, 'data', []));
+                $responseData = data_get($json, 'data', []);
 
-                if ($this->shouldResolveCollection) {
-                    return collect($result)->map(function ($res) {
-                        return new $this->resolvable(static::$adapter, $res);
-                    });
+                if (is_array($responseData)) {
+                    $result = array_values($responseData);
+
+                    if ($this->shouldResolveCollection) {
+                        return collect($result)->map(function ($res) {
+                            return new $this->resolvable(static::$adapter, $res);
+                        });
+                    }
+
+                    return new $this->resolvable(static::$adapter, Arr::first($result));
+                } else {
+                    throw new \Exception("Invalid response format: 'data' is not an array");
                 }
-
-                return new $this->resolvable(static::$adapter, Arr::first($result));
             }
 
             return static::getResponseUsingKey($json, 'data');
         }
 
-        // error json
+
         $json = $response->json();
 
-        // Handle error is errors present in response
         if (isset($json['error'])) {
             $reason = data_get($json, 'error', 'Loconav API Request failed.');
             $code   = data_get($json, 'status', $response->status());
 
-            // if the json error is a json string
             if (Utils::isJson($json['error'])) {
                 $errorResponse = json_decode($json['error']);
 
@@ -303,6 +304,7 @@ class Loconav
 
         throw new \Exception("HTTP request failed: {$response->status()} for {$url} - Response: {$response->body()}");
     }
+
 
     /**
      * Searches for a specified key within an array and any nested arrays, returning its associated value.

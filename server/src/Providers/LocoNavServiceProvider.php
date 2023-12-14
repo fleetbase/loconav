@@ -2,7 +2,6 @@
 
 namespace Fleetbase\Loconav\Providers;
 
-use Fleetbase\FleetOps\Models\Vehicle;
 use Fleetbase\FleetOps\Providers\FleetOpsServiceProvider;
 use Fleetbase\Providers\CoreServiceProvider;
 
@@ -27,6 +26,7 @@ class LoconavServiceProvider extends CoreServiceProvider
     public $observers = [
         \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\Loconav\Observers\VehicleObserver::class,
         \Fleetbase\FleetOps\Models\VehicleDevice::class => \Fleetbase\Loconav\Observers\VehicleDeviceObserver::class,
+        \Fleetbase\FleetOps\Models\Driver::class => \Fleetbase\Loconav\Observers\DriverObserver::class,
     ];
 
     /**
