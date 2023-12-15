@@ -298,7 +298,7 @@ class Loconav
                     }
                 }
             }
-
+            
             throw new \Exception($reason, $code);
         }
 

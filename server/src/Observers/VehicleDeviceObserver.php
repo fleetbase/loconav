@@ -16,7 +16,7 @@ class VehicleDeviceObserver
     {
         try {
             $vehicleDevice->getVehicle(function ($vehicle) use ($vehicleDevice) {
-                $vehicle->assignLoconavDevice($vehicleDevice);
+                $vehicle->forceAssignLoconavDevice($vehicleDevice);
             });
         } catch (\Throwable $e) {
             VehicleDevice::withoutEvents(function () use ($vehicleDevice) {
