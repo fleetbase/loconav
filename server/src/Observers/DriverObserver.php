@@ -14,17 +14,16 @@ class DriverObserver
      */
     public function created(Driver $driver)
     {
-        $driver->createLoconavLink();
-        // try {
-        //     $driver->createLoconavLink();
-        // } catch (\Throwable $e) {
-        //     // Delete driver without triggering events
-        //     Driver::withoutEvents(function () use ($driver) {
-        //         $driver->delete();
-        //     });
+        try {
+            $driver->createLoconavLink();
+        } catch (\Throwable $e) {
+            // Delete driver without triggering events
+            Driver::withoutEvents(function () use ($driver) {
+                $driver->delete();
+            });
 
-        //     throw $e;
-        // }
+            throw $e;
+        }
     }
 
 

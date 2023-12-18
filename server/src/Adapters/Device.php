@@ -25,6 +25,7 @@ class Device extends LoconavAdapter
      */
     public static function all(array $params = []): ?\Illuminate\Support\Collection
     {
+        $params['serial_number'] = '0350544503407341'; // temporary
         return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class, true)->get('/', $params);
     }
 
@@ -185,6 +186,16 @@ class Device extends LoconavAdapter
             // Handle the case where force assignment failed
             // Log an error, throw an exception, or take appropriate action
 
+            // Log additional information for debugging
+            $errorDetails = [
+                'device_serial_number' => $deviceSerialNumber,
+                'vehicle_number' => $vehicleNumber,
+                'response' => $response,
+            ];
+
+            // Log the error details
+            error_log("Force Assign Error: " . json_encode($errorDetails));
+
             // If the device is inactive, you may want to perform additional actions here
             $device = static::getBySerialNumber($deviceSerialNumber);
             if ($device && !data_get($device, 'is_active')) {
@@ -195,6 +206,7 @@ class Device extends LoconavAdapter
             return null;
         }
     }
+
 
     /**
      * Get the device associated with a vehicle by vehicle number.

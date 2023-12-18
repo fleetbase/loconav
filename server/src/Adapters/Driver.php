@@ -86,11 +86,11 @@ class Driver extends LoconavAdapter
      *
      * @param string $id the ID of the device to delete
      *
-     * @return \Fleetbase\Loconav\Resources\Driver the result from the Loconav API
+     * @return array|string|null the result from the Loconav API
      */
-    public static function delete(string $id): ?\Fleetbase\Loconav\Resources\Driver
+    public static function destroy(string $id)
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Vehicle::class)->delete('/', ['driver_id' => $id]);
+        return static::use(static::class)->delete('?id=' . $id);
     }
 
     /**
