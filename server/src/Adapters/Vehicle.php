@@ -88,9 +88,9 @@ class Vehicle extends LoconavAdapter
      *
      * @return \Fleetbase\Loconav\Resources\Vehicle the response data from the Loconav API
      */
-    public static function delete(string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Vehicle
+    public static function destroy(string $id)
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Vehicle::class)->delete('/', ['vehicle_number' => $vehicleNumber]);
+        return static::use(static::class)->delete('?id=' . $id);
     }
 
     /**

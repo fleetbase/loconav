@@ -4,7 +4,7 @@ namespace Fleetbase\Loconav\Observers;
 
 use Fleetbase\FleetOps\Models\VehicleDeviceEvent;
 
-class AlertObserver
+class AlertSubscriptionObserver
 {
     /**
      * Handle the VehicleDeviceEvent "created" event.

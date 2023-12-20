@@ -4,6 +4,7 @@ namespace Fleetbase\Loconav;
 
 use Fleetbase\FleetOps\Models\VehicleDevice;
 use Fleetbase\Loconav\Support\Utils;
+use Fleetbase\Support\NotificationRegistry;
 
 /**
  * Class LoconavEventHandler.
@@ -104,5 +105,15 @@ class LoconavEventHandler
                 },
             ],
         ];
+    }
+
+    /**
+     * Registers the events as notifications.
+     */
+    public static function registerEventsAsNotifications(): void
+    {
+        foreach (static::$events as $eventDefinition) {
+            NotificationRegistry::register(\Fleetbase\Loconav\Notifications\LoconavEventNotification::class, $eventDefinition);
+        }
     }
 }

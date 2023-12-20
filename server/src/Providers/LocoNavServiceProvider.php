@@ -27,7 +27,7 @@ class LoconavServiceProvider extends CoreServiceProvider
         \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\Loconav\Observers\VehicleObserver::class,
         \Fleetbase\FleetOps\Models\VehicleDevice::class => \Fleetbase\Loconav\Observers\VehicleDeviceObserver::class,
         \Fleetbase\FleetOps\Models\Driver::class => \Fleetbase\Loconav\Observers\DriverObserver::class,
-        \Fleetbase\FleetOps\Models\VehicleDeviceEvent::class => \Fleetbase\Loconav\Observers\AlertObserver::class,
+        \Fleetbase\FleetOps\Models\VehicleDeviceEvent::class => \Fleetbase\Loconav\Observers\AlertSubscriptionObserver::class,
     ];
 
     /**
