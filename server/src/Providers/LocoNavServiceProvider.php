@@ -1,30 +1,34 @@
 <?php
 
-namespace Fleetbase\LocoNav\Providers;
+namespace Fleetbase\Loconav\Providers;
 
-use Fleetbase\Providers\CoreServiceProvider;
 use Fleetbase\FleetOps\Providers\FleetOpsServiceProvider;
+use Fleetbase\Providers\CoreServiceProvider;
 
 if (!class_exists(CoreServiceProvider::class)) {
-    throw new \Exception('LocoNav cannot be loaded without `fleetbase/core-api` installed!');
+    throw new \Exception('Loconav cannot be loaded without `fleetbase/core-api` installed!');
 }
 
 if (!class_exists(FleetOpsServiceProvider::class)) {
-    throw new \Exception('LocoNav cannot be loaded without `fleetbase/fleetops-api` installed!');
+    throw new \Exception('Loconav cannot be loaded without `fleetbase/fleetops-api` installed!');
 }
 
 /**
- * LocoNav extension service provider.
+ * Loconav extension service provider.
  */
-class LocoNavServiceProvider extends CoreServiceProvider
+class LoconavServiceProvider extends CoreServiceProvider
 {
-
     /**
      * The observers registered with the service provider.
      *
      * @var array
      */
-    public $observers = [];
+    public $observers = [
+        \Fleetbase\FleetOps\Models\Vehicle::class => \Fleetbase\Loconav\Observers\VehicleObserver::class,
+        \Fleetbase\FleetOps\Models\VehicleDevice::class => \Fleetbase\Loconav\Observers\VehicleDeviceObserver::class,
+        \Fleetbase\FleetOps\Models\Driver::class => \Fleetbase\Loconav\Observers\DriverObserver::class,
+        \Fleetbase\FleetOps\Models\VehicleDeviceEvent::class => \Fleetbase\Loconav\Observers\AlertSubscriptionObserver::class,
+    ];
 
     /**
      * Register any application services.

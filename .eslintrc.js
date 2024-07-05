@@ -16,7 +16,24 @@ module.exports = {
     env: {
         browser: true,
     },
-    rules: {},
+    globals: {
+        Stripe: 'readonly',
+    },
+    rules: {
+        'ember/no-array-prototype-extensions': 'off',
+        'ember/no-computed-properties-in-native-classes': 'off',
+        'ember/no-controller-access-in-routes': 'off',
+        'ember/no-empty-glimmer-component-classes': 'off',
+        'ember/no-get': 'off',
+        'ember/classic-decorator-no-classic-methods': 'off',
+        'no-prototype-builtins': 'off',
+        'n/no-unpublished-require': [
+            'error',
+            {
+                allowModules: ['resolve', 'broccoli-funnel'],
+            },
+        ],
+    },
     overrides: [
         // node files
         {
@@ -40,11 +57,6 @@ module.exports = {
                 node: true,
             },
             extends: ['plugin:n/recommended'],
-        },
-        {
-            // test files
-            files: ['tests/**/*-test.{js,ts}'],
-            extends: ['plugin:qunit/recommended'],
         },
     ],
 };
