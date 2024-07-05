@@ -162,6 +162,27 @@ class Loconav
     }
 
     /**
+     * Make a DELETE request to Loconav API.
+     *
+     * @param string $endpoint the API endpoint, if an array it will be treated as $params
+     * @param array  $params   the query parameters
+     *
+     * @return array|LoconavResource the response data
+     *
+     * @throws \Exception if the HTTP request fails
+     */
+    public function delete($endpoint, array $params = [])
+    {
+        // if endpoint is the params
+        if (is_array($endpoint) && empty($params)) {
+            $params   = $endpoint;
+            $endpoint = null;
+        }
+
+        return $this->request('DELETE', $endpoint, $params);
+    }
+
+    /**
      * Make a POST request to Loconav API.
      *
      * @param string|array $endpoint the API endpoint, if an array it will be treated as $data
@@ -250,6 +271,11 @@ class Loconav
             'User-Id' => $this->userId
         ]);
 
+        // default `per_page` param to 100
+        if ($method === 'GET') {
+            $data['per_page'] = 100;
+        }
+
         if (empty($data)) {
             $response = Http::withHeaders($headers)->send($method, $url);
         } else {
@@ -272,8 +298,6 @@ class Loconav
                     }
 
                     return new $this->resolvable(static::$adapter, Arr::first($result));
-                } else {
-                    throw new \Exception("Invalid response format: 'data' is not an array");
                 }
             }
 
@@ -298,7 +322,7 @@ class Loconav
                     }
                 }
             }
-
+            
             throw new \Exception($reason, $code);
         }
 

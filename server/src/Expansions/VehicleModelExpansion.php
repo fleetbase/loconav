@@ -7,6 +7,7 @@ use Fleetbase\FleetOps\Models\VehicleDevice;
 use Fleetbase\Loconav\Adapters\Device;
 use Fleetbase\Loconav\Adapters\Vehicle;
 use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 
 class VehicleModelExpansion implements Expansion
 {
@@ -186,6 +187,47 @@ class VehicleModelExpansion implements Expansion
             if ($loconavNumber) {
                 Device::unassign($vehicleDevice->serial_number, $loconavNumber);
             }
+        };
+    }
+
+    public function getActiveVehicleDevices()
+    {
+        return function () {
+            /** @var \Fleetbase\FleetOps\Models\Vehicle $this */
+            /** @var string|null $loconavNumber */
+            $loconavNumber = $this->getMeta('loconav_number');
+
+            // edge case if no loconav number is set, we know it should be vehicle UUID but uppercase
+            if (!$loconavNumber) {
+                $loconavNumber = strtoupper($this->uuid);
+            }
+
+            if ($loconavNumber) {
+                // Fetch all devices associated with the Loconav vehicle
+                $allDevices = Device::getBySerialNumber($loconavNumber);
+
+                // Convert the array to a Collection
+                $allDevices = new Collection($allDevices);
+
+                // Log the retrieved devices (for debugging purposes)
+                logger()->info('All Devices:', $allDevices->toArray());
+
+                // Filter active devices based on your criteria (e.g., check device status)
+                $activeDevices = $allDevices->filter(function ($device) {
+                    // Log each device (for debugging purposes)
+                    logger()->info('Device Status:', data_get($device, 'status'));
+
+                    // Replace this condition with your actual check for active devices
+                    return data_get($device, 'status') === 'active';
+                });
+
+                // Log the filtered devices (for debugging purposes)
+                logger()->info('Active Devices:', $activeDevices->toArray());
+
+                return $activeDevices;
+            }
+
+            return null;
         };
     }
 }

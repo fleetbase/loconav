@@ -86,11 +86,11 @@ class Driver extends LoconavAdapter
      *
      * @param string $id the ID of the device to delete
      *
-     * @return \Fleetbase\Loconav\Resources\Driver the result from the Loconav API
+     * @return array|string|null the result from the Loconav API
      */
-    public static function delete(string $id): ?\Fleetbase\Loconav\Resources\Driver
+    public static function destroy(string $id)
     {
-        return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Vehicle::class)->delete('/', ['driver_id' => $id]);
+        return static::use(static::class)->delete('?id=' . $id);
     }
 
     /**
@@ -117,24 +117,23 @@ class Driver extends LoconavAdapter
     public static function getDriverByName(string $driverName): ?\Fleetbase\Loconav\Resources\Driver
     {
         return static::all()->first(function ($driver) use ($driverName) {
-            $apiDriverName = data_get($driver, 'name');
-            return strcasecmp($apiDriverName, $driverName) === 0;
+            return data_get($driver, 'name') === $driverName;
         });
     }
 
-    // /**
-    //  * Fetch a driver by its name.
-    //  *
-    //  * @param string $driverName The name of the driver to fetch.
-    //  *
-    //  * @return \Fleetbase\Loconav\Resources\Driver|null The response data from the Loconav API or null if not found.
-    //  */
-    // public static function getDriverByName(string $driverName): ?\Fleetbase\Loconav\Resources\Driver
-    // {
-    //     return static::all()->first(function ($driver) use ($driverName) {
-    //         return data_get($driver, 'name') === $driverName;
-    //     });
-    // }
+    /**
+     * Fetch a driver by its phone number.
+     *
+     * @param string $phoneNumber The phone number of the driver to fetch.
+     *
+     * @return \Fleetbase\Loconav\Resources\Driver|null The response data from the Loconav API or null if not found.
+     */
+    public static function getDriverByPhoneNumber(string $phoneNumber): ?\Fleetbase\Loconav\Resources\Driver
+    {
+        return static::all()->first(function ($driver) use ($phoneNumber) {
+            return data_get($driver, 'phone') === $phoneNumber;
+        });
+    }
 
     /**
      * assign a driver to a vehicle.
