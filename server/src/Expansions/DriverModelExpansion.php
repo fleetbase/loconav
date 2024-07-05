@@ -20,23 +20,9 @@ class DriverModelExpansion implements Expansion
         return \Fleetbase\FleetOps\Models\Driver::class;
     }
 
-    public function updateMetaProperties(array $properties)
-    {
-        return function () use ($properties) {
-            /** @var \Fleetbase\FleetOps\Models\Driver $this */
-            foreach ($properties as $key => $value) {
-                $this->setAttribute($key, $value);
-            }
-            $this->save();
-
-            return $this;
-        };
-    }
-
     public function createLoconavLink()
     {
         return function () {
-            $link = null;
             /** @var \Fleetbase\FleetOps\Models\Driver $this */
             try {
                 $link = Driver::createOne([
@@ -56,16 +42,17 @@ class DriverModelExpansion implements Expansion
             }
 
             if ($link) {
-                $this->updateMetaProperties([
-                    'loconav_enabled' => true,
-                    'loconav_id' => data_get($link, 'id'),
-                    'loconav_number' => data_get($link, 'number'),
-                ]);
+                $meta = $this->meta;
+                $meta['loconav_enabled'] = true;
+                $meta['loconav_id'] = data_get($link, 'id');
+                $meta['loconav_number'] = data_get($link, 'number');
+                $this->meta = $meta;
+                $this->save();
             }
 
             $this->loconavInstance = $link;
             return $this;
-        };
+        };;
     }
 
     public function updateLoconavLink()
@@ -82,7 +69,7 @@ class DriverModelExpansion implements Expansion
                     'phone_number' => $this->phone_number,
                 ]);
             } else {
-                return $this->createLoconavLink();
+                $this->createLoconavLink();
             }
 
             return $this;

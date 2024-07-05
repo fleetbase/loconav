@@ -2,29 +2,40 @@
 
 namespace Fleetbase\Loconav\Observers;
 
-use Fleetbase\FleetOps\Models\VehicleDevice;
+use Fleetbase\FleetOps\Models\VehicleDeviceEvent;
 
 class AlertSubscriptionObserver
 {
     /**
-     * Handle the AlertSubscription "created" event.
+     * Handle the VehicleDeviceEvent "created" event.
      *
-     * @param AlertSubscription $alertSubscription
+     * @param VehicleDevice $vehicleDevice
      * @return void
      */
-    public function created(AlertSubscription $alertSubscription)
+    public function created(VehicleDeviceEvent $vehicleDeviceEvent)
     {
-        // Add any logic needed when an AlertSubscription is created
+        // do code
     }
 
     /**
-     * Handle the AlertSubscription "deleted" event.
+     * Handle the VehicleDevice "created" event.
      *
-     * @param AlertSubscription $alertSubscription
+     * @param VehicleDeviceEvent $vehicleDevice
      * @return void
      */
-    public function deleted(AlertSubscription $alertSubscription)
+    public function updated(VehicleDeviceEvent $vehicleDeviceEvent)
     {
-        // Add any logic needed when an AlertSubscription is deleted
+        // do code
+    }
+
+    /**
+     * Handle the VehicleDevice "deleted" event.
+     *
+     * @param VehicleDeviceEvent $vehicleDevice
+     * @return void
+     */
+    public function deleted(VehicleDeviceEvent $vehicleDeviceEvent)
+    {
+        // do code
     }
 }

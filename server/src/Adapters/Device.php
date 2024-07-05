@@ -25,6 +25,7 @@ class Device extends LoconavAdapter
      */
     public static function all(array $params = []): ?\Illuminate\Support\Collection
     {
+        $params['serial_number'] = '0350544503407341'; // temporary
         return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class, true)->get('/', $params);
     }
 
@@ -114,22 +115,127 @@ class Device extends LoconavAdapter
         return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
     }
 
+    // /**
+    //  * Assign a device to a vehicle forcefully, deleting any active devices.
+    //  *
+    //  * @param string $deviceSerialNumber  the Serial Number of the device to assign
+    //  * @param string $vehicleNumber  the vehicle number to which the device will be forcefully assigned
+    //  *
+    //  * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+    //  */
+    // public static function forceAssign(string $deviceSerialNumber, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    // {
+    //     $currentDevice = static::getByVehicleNumber($vehicleNumber);
+    //     if ($currentDevice) {
+    //         static::unassignDevice(data_get($currentDevice, 'serial_number'));
+    //     }
+
+    //     $data = [
+    //         'vehicles' => [
+    //             [
+    //                 'vehicle_number' => $vehicleNumber,
+    //                 'device_id' => $deviceSerialNumber,
+    //                 'action' => 'ASSIGN_FORCE',
+    //             ],
+    //         ],
+    //     ];
+
+    //     return static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
+    // }
+
     /**
-     * Assign a device to a vehicle forcefully.
+     * Assign a device to a vehicle forcefully, deleting any active devices.
      *
      * @param string $deviceSerialNumber  the Serial Number of the device to assign
      * @param string $vehicleNumber  the vehicle number to which the device will be forcefully assigned
      *
-     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+     * @return \Fleetbase\Loconav\Resources\Device|null the response data from the Loconav API
      */
     public static function forceAssign(string $deviceSerialNumber, string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
     {
+        // Check if there is any active device on the vehicle
+        $currentDevice = static::getByVehicleNumber($vehicleNumber);
+
+        if ($currentDevice) {
+            // Unassign the current device if present
+            static::unassignDevice(data_get($currentDevice, 'serial_number'));
+        }
+
+        // Continue with the forceAssign logic, even if the device is not active
         $data = [
             'vehicles' => [
                 [
                     'vehicle_number' => $vehicleNumber,
                     'device_id' => $deviceSerialNumber,
                     'action' => 'ASSIGN_FORCE',
+                ],
+            ],
+        ];
+
+        // Perform the API request
+        $response = static::use(static::class)->setResolvable(\Fleetbase\Loconav\Resources\Device::class)->put('action', $data);
+
+        // Check if the response is valid
+        if (is_array($response) && isset($response['data']) && is_array($response['data'])) {
+            // Return the first item in the 'data' array (assuming it's the device)
+            $deviceData = reset($response['data']);
+
+            // Create a Device resource object and return it
+            return new \Fleetbase\Loconav\Resources\Device($deviceData);
+        } else {
+            // Handle the case where force assignment failed
+            // Log an error, throw an exception, or take appropriate action
+
+            // Log additional information for debugging
+            $errorDetails = [
+                'device_serial_number' => $deviceSerialNumber,
+                'vehicle_number' => $vehicleNumber,
+                'response' => $response,
+            ];
+
+            // Log the error details
+            error_log("Force Assign Error: " . json_encode($errorDetails));
+
+            // If the device is inactive, you may want to perform additional actions here
+            $device = static::getBySerialNumber($deviceSerialNumber);
+            if ($device && !data_get($device, 'is_active')) {
+                // Handle inactive device scenario
+                // You may want to log this information or take other actions
+            }
+
+            return null;
+        }
+    }
+
+
+    /**
+     * Get the device associated with a vehicle by vehicle number.
+     *
+     * @param string $vehicleNumber  the vehicle number to get the device for
+     *
+     * @return \Fleetbase\Loconav\Resources\Device|null the device associated with the specified vehicle
+     */
+    public static function getByVehicleNumber(string $vehicleNumber): ?\Fleetbase\Loconav\Resources\Device
+    {
+        return static::all()->first(function ($device) use ($vehicleNumber) {
+            return data_get($device, 'vehicle_number') === $vehicleNumber;
+        });
+    }
+
+    /**
+     * Unassign a device from its current installation.
+     *
+     * @param string $deviceSerialNumber  the Serial Number of the device to unassign
+     * 
+     * @return \Fleetbase\Loconav\Resources\Device the response data from the Loconav API
+     */
+    public static function unassignDevice(string $deviceSerialNumber): ?\Fleetbase\Loconav\Resources\Device
+    {
+        $data = [
+            'devices' => [
+                [
+                    'device_id' => $deviceSerialNumber,
+                    'action' => 'UN_ASSIGN',
                 ],
             ],
         ];

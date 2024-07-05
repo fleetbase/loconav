@@ -2,6 +2,7 @@
 
 namespace Fleetbase\Loconav\Resources;
 
+use Fleetbase\Loconav\Adapters\Vehicle;
 use Fleetbase\Loconav\LoconavResource;
 
 /**
@@ -19,7 +20,7 @@ class Device extends LoconavResource
         return $this->adapter->unassign($this->id, $vehicleNumber);
     }
 
-    public function assignForce(string $vehicleNumber)
+    public function forceAssign(string $vehicleNumber)
     {
         return $this->adapter->forceAssign($this->id, $vehicleNumber);
     }

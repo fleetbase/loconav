@@ -48,6 +48,13 @@ Route::prefix(config('loconav.api.routing.prefix', 'loconav'))->namespace('Fleet
                                 $router->post('{id}/send-command', 'DeviceController@sendCommand');
                             }
                         );
+                        $router->group(
+                            ['prefix' => 'events'],
+                            function ($router) {
+                                // unprotected
+                                $router->any('receiver', 'EventController@receiver');
+                            }
+                        );
                     }
                 );
             }
