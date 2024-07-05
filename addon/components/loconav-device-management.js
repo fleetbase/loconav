@@ -25,7 +25,6 @@ export default class LoconavDeviceManagementComponent extends Component {
 
     loadDevicesForVehicle() {
         const { vehicle } = this.args;
-        const deviceProvider = 'loconav';
 
         this.loconav.loadDevicesForVehicle(vehicle).then((devices) => {
             this.devices = devices;

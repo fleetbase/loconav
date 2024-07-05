@@ -1,9 +1,7 @@
 import Service from '@ember/service';
 import { inject as service } from '@ember/service';
-import { action, setProperties } from '@ember/object';
+import { action } from '@ember/object';
 import { isArray } from '@ember/array';
-import getWithDefault from '@fleetbase/ember-core/utils/get-with-default';
-import setupLoconavDevice from '../utils/setup-loconav-device';
 
 export default class LoconavService extends Service {
     @service store;
