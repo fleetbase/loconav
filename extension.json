@@ -1,6 +1,6 @@
 {
     "name": "LocoNav",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "description": "LocoNav Fleet Management and Telematics Extension for Fleetbase",
     "repository": "https://github.com/fleetbase/loconav",
     "license": "AGPL-3.0-or-later",
