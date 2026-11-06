@@ -1,6 +1,6 @@
 {
     "name": "fleetbase/loconav-integration",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "description": "LocoNav Fleet Management and Telematics Extension for Fleetbase",
     "keywords": [
         "fleetbase-extension",
