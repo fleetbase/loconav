@@ -1,22 +1,29 @@
 <?php
 
-/**
+/*
  * -------------------------------------------
- * Fleetbase Core API Configuration
+ * LocoNav Extension Configuration
  * -------------------------------------------
+ *
+ * Credentials are not configured here: each organisation connects its own LocoNav
+ * account from Fleet-Ops (Connectivity > Telematics), and the credentials are stored,
+ * encrypted, on that telematic connection.
  */
 return [
     'api' => [
-        'version' => '0.0.1',
+        'version' => '0.1.0',
         'routing' => [
-            'prefix' => 'loconav',
-            'internal_prefix' => 'int'
+            'prefix'          => 'loconav',
+            'internal_prefix' => 'int',
         ],
     ],
-    'auth_token' => env('LOCONAV_AUTH_TOKEN'),
-    'admin_token' => env('LOCONAV_ADMIN_TOKEN'),
-    'user_id' => env('LOCONAV_USER_ID'),
+
+    // The LocoNav API used when a connection does not set its own base URL.
     'base_url' => env('LOCONAV_BASE_URL', 'https://marketplace.loconav.com'),
-    'primary_stream' => env('LOCONAV_PRIMARY_STREAM', 'Fleetbase'),
-    'webhook_url' => env('LOCONAV_WEBHOOK_URL', url('loconav/int/v1/events/receiver'))
+
+    // The path, under the base URL, of LocoNav's v1 API.
+    'namespace' => 'api/v1',
+
+    // Page size requested when discovering devices.
+    'per_page' => (int) env('LOCONAV_PER_PAGE', 100),
 ];

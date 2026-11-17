@@ -6,3 +6,8 @@
 
 # addons
 /.node_modules.ember-try/
+
+# server
+/server_vendor/
+/server/
+/coverage/

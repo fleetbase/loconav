@@ -1,0 +1,48 @@
+<div class="loconav-settings space-y-4 p-4" ...attributes>
+    <div class="flex flex-row items-center space-x-3">
+        <img src="/engines-dist/images/loconav-icon.svg" alt="LocoNav" class="h-8 w-8 rounded" />
+        <div>
+            <h2 class="text-base font-semibold text-gray-900 dark:text-white">LocoNav</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-300" data-test-loconav-description>
+                {{if this.provider.description this.provider.description "Connect a LocoNav account to bring its devices and positions into Fleet-Ops."}}
+            </p>
+        </div>
+    </div>
+
+    {{#if this.loadProvider.isRunning}}
+        <p class="text-sm text-gray-500" data-test-loconav-loading>Loading LocoNav details…</p>
+    {{else if this.error}}
+        <p class="text-sm text-red-500" data-test-loconav-error>{{this.error}}</p>
+    {{else}}
+        <div class="space-y-2 rounded-md border border-gray-200 p-4 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Connect an account</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+                Create a LocoNav connection under Fleet-Ops' telematics. It asks for these LocoNav credentials:
+            </p>
+            <ul class="list-disc pl-5 text-sm text-gray-600 dark:text-gray-300" data-test-loconav-credentials>
+                {{#each this.credentialFields as |field|}}
+                    <li data-test-loconav-credential={{field.name}}>
+                        {{field.label}}
+                        {{#unless field.required}}<span class="text-gray-400">(optional)</span>{{/unless}}
+                    </li>
+                {{/each}}
+            </ul>
+            <button type="button" class="btn btn-primary btn-sm" data-test-loconav-connect {{on "click" this.connect}}>Connect LocoNav</button>
+        </div>
+
+        {{#if this.webhookUrl}}
+            <div class="space-y-2 rounded-md border border-gray-200 p-4 dark:border-gray-700">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Webhook</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Point LocoNav's alerts and location webhooks at this URL, adding
+                    <code>?telematic=</code>
+                    and the connection's ID so Fleet-Ops can match each delivery to its connection.
+                </p>
+                <div class="flex flex-row items-center space-x-2">
+                    <code class="flex-1 truncate rounded bg-gray-100 px-2 py-1 text-xs dark:bg-gray-800" data-test-loconav-webhook-url>{{this.webhookUrl}}</code>
+                    <button type="button" class="btn btn-default btn-sm" data-test-loconav-copy-webhook {{on "click" this.copyWebhookUrl}}>Copy</button>
+                </div>
+            </div>
+        {{/if}}
+    {{/if}}
+</div>
