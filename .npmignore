@@ -33,3 +33,9 @@
 /package.json.ember-try
 /package-lock.json.ember-try
 /yarn.lock.ember-try
+
+# server
+/server_vendor/
+/coverage/
+/scripts/
+/.phpunit.cache/

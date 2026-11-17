@@ -43,3 +43,4 @@ composer.lock
 *.swp
 *.swo
 .DS_Store
+.phpunit.cache

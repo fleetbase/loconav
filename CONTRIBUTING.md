@@ -2,24 +2,25 @@
 
 ## Installation
 
-* `git clone <repository-url>`
-* `cd loconav-engine`
-* `npm install`
+* `git clone https://github.com/fleetbase/loconav.git`
+* `cd loconav`
+* `composer install`
+* `pnpm install`
 
 ## Linting
 
-* `npm run lint`
-* `npm run lint:fix`
+* `pnpm lint` and `composer test:lint`
+* `pnpm lint:fix` and `composer lint`
 
 ## Running tests
 
-* `ember test` – Runs the test suite on the current Ember version
-* `ember test --server` – Runs the test suite in "watch mode"
-* `ember try:each` – Runs the test suite against multiple Ember versions
+* `pnpm test:ember` – Runs the Ember tests
+* `composer test:unit` – Runs the Pest tests
+* `composer test:types` – Runs PHPStan
 
 ## Running the dummy application
 
-* `ember serve`
+* `pnpm start`
 * Visit the dummy application at [http://localhost:4200](http://localhost:4200).
 
 For more information on using ember-cli, visit [https://cli.emberjs.com/release/](https://cli.emberjs.com/release/).
