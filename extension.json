@@ -6,5 +6,47 @@
     "license": "AGPL-3.0-or-later",
     "author": "Fleetbase Pte Ltd <hello@fleetbase.io>",
     "engine": "package.json",
-    "api": "composer.json"
+    "api": "composer.json",
+    "compat": {
+        "console": ">=0.9.0 <1.0.0",
+        "api": "^2.0"
+    },
+    "listing": {
+        "subtitle": "LocoNav devices, positions and alerts in Fleet-Ops",
+        "description": "docs/listing.md",
+        "promotional_text": "Add LocoNav as a telematics provider in Fleet-Ops: connect your account, discover your devices and receive positions and alerts by webhook.",
+        "category": "telematics",
+        "tags": [
+            "loconav",
+            "telematics",
+            "gps",
+            "tracking",
+            "alerts"
+        ],
+        "languages": [
+            "en"
+        ],
+        "icon": "location-crosshairs",
+        "hosting": "both",
+        "copyright": "Fleetbase Pte Ltd",
+        "links": {
+            "website": "https://fleetbase.io",
+            "repo": "https://github.com/fleetbase/loconav",
+            "support": "https://github.com/fleetbase/fleetbase/discussions",
+            "privacy": "https://fleetbase.io/privacy",
+            "terms": "https://fleetbase.io/terms"
+        },
+        "highlights": [
+            "LocoNav listed with the native telematics providers in Fleet-Ops",
+            "Each organization connects its own LocoNav account, stored encrypted",
+            "Devices discovered from LocoNav with position, speed and heading",
+            "Alerts and location updates received by webhook as device events"
+        ],
+        "setup_steps": [
+            "Open Fleet-Ops, then Settings, then LocoNav",
+            "Create a telematics connection with your LocoNav admin token and user ID",
+            "Test the connection, then discover your devices",
+            "Copy the webhook URL shown on the LocoNav screen into your LocoNav account"
+        ]
+    }
 }

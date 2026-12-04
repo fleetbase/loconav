@@ -39,3 +39,6 @@
 /coverage/
 /scripts/
 /.phpunit.cache/
+
+# flb build output
+/.fleetbase/
