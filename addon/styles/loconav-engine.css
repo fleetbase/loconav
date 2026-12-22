@@ -1,0 +1,82 @@
+/* Fleet-Ops › Settings › LocoNav: the shared settings page (Settings::Page) plus the
+   provider row, and single-line, truncated webhook URLs. Colours are the console's
+   --fb-* tokens, so light and dark follow the theme. */
+
+.loconav-settings-provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 16px;
+}
+
+.loconav-settings-provider-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.loconav-settings-provider-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.loconav-settings-provider-name {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.loconav-settings-provider-description {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* Table cells stay on one line. */
+.loconav-settings-table td {
+    white-space: nowrap;
+}
+
+.loconav-settings-table td.loconav-settings-url-cell {
+    max-width: 260px;
+}
+
+.loconav-settings-url {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loconav-settings-url-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 2px 0 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+}
+
+.loconav-settings-url-field > .loconav-settings-url {
+    flex: 1;
+    color: var(--fb-text);
+}
+
+/* At phone width the URL column gives way; each connection's URL is still copied from its row. */
+@container (max-width: 520px) {
+    .loconav-settings-table th:nth-child(4),
+    .loconav-settings-table td.loconav-settings-url-cell {
+        display: none;
+    }
+}
