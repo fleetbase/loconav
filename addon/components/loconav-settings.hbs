@@ -1,48 +1,133 @@
-<div class="loconav-settings space-y-4 p-4" ...attributes>
-    <div class="flex flex-row items-center space-x-3">
-        <img src="/engines-dist/images/loconav-icon.svg" alt="LocoNav" class="h-8 w-8 rounded" />
-        <div>
-            <h2 class="text-base font-semibold text-gray-900 dark:text-white">LocoNav</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-300" data-test-loconav-description>
-                {{if this.provider.description this.provider.description "Connect a LocoNav account to bring its devices and positions into Fleet-Ops."}}
-            </p>
-        </div>
-    </div>
-
-    {{#if this.loadProvider.isRunning}}
-        <p class="text-sm text-gray-500" data-test-loconav-loading>Loading LocoNav details…</p>
-    {{else if this.error}}
-        <p class="text-sm text-red-500" data-test-loconav-error>{{this.error}}</p>
+<Settings::Page @title={{t "loconav.settings.title"}} @isLoading={{this.load.isRunning}} class="loconav-settings" data-test-loconav-settings>
+    {{#if this.error}}
+        <Settings::Section @bare={{true}}>
+            <div class="fb-settings-card fb-settings-empty" data-test-loconav-error>
+                <span class="fb-settings-empty-title">{{t "loconav.settings.load-error"}}</span>
+                <span>{{this.error}}</span>
+                <Button @size="xs" @icon="rotate" @text={{t "loconav.settings.retry"}} @onClick={{perform this.load}} />
+            </div>
+        </Settings::Section>
     {{else}}
-        <div class="space-y-2 rounded-md border border-gray-200 p-4 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Connect an account</h3>
-            <p class="text-sm text-gray-600 dark:text-gray-300">
-                Create a LocoNav connection under Fleet-Ops' telematics. It asks for these LocoNav credentials:
-            </p>
-            <ul class="list-disc pl-5 text-sm text-gray-600 dark:text-gray-300" data-test-loconav-credentials>
-                {{#each this.credentialFields as |field|}}
-                    <li data-test-loconav-credential={{field.name}}>
-                        {{field.label}}
-                        {{#unless field.required}}<span class="text-gray-400">(optional)</span>{{/unless}}
-                    </li>
-                {{/each}}
-            </ul>
-            <button type="button" class="btn btn-primary btn-sm" data-test-loconav-connect {{on "click" this.connect}}>Connect LocoNav</button>
-        </div>
+        <Settings::Section @title={{t "loconav.settings.provider"}}>
+            <div class="loconav-settings-provider" data-test-loconav-provider>
+                <img src="/engines-dist/images/loconav-icon.svg" alt="" class="loconav-settings-provider-icon" />
+                <div class="loconav-settings-provider-text">
+                    <span class="loconav-settings-provider-name">LocoNav</span>
+                    <span class="loconav-settings-provider-description" data-test-loconav-description>{{this.description}}</span>
+                </div>
+                {{#if this.provider.docs_url}}
+                    <a
+                        href={{this.provider.docs_url}}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="fb-settings-icon-button"
+                        title={{t "loconav.settings.open-docs"}}
+                        aria-label={{t "loconav.settings.open-docs"}}
+                    >
+                        <FaIcon @icon="arrow-up-right-from-square" @size="sm" />
+                    </a>
+                {{/if}}
+            </div>
+        </Settings::Section>
+
+        {{#if this.canList}}
+            <Settings::Section @title={{t "loconav.settings.connections"}} @tip={{t "loconav.settings.connections-help"}} @count={{this.rows.length}}>
+                <:actions>
+                    {{#if (and this.canCreate this.rows.length)}}
+                        <Button @size="xs" @icon="plus" @text={{t "loconav.settings.connect"}} @onClick={{this.connect}} data-test-loconav-connect />
+                    {{/if}}
+                </:actions>
+                <:default>
+                    {{#if this.rows.length}}
+                        <div class="fb-settings-table-scroll">
+                            <table class="fb-settings-table loconav-settings-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{t "loconav.settings.col-connection"}}</th>
+                                        <th>{{t "loconav.settings.col-status"}}</th>
+                                        <th>{{t "loconav.settings.col-devices"}}</th>
+                                        <th>{{t "loconav.settings.col-webhook"}}</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each this.rows as |row|}}
+                                        <tr class="is-clickable" data-test-loconav-connection={{row.id}} {{on "click" (fn this.open row)}}>
+                                            <td class="is-strong" title={{row.name}}>{{row.name}}</td>
+                                            <td><span class="fb-settings-tag {{row.statusTone}}" data-test-loconav-connection-status>{{smart-humanize row.status}}</span></td>
+                                            <td class="is-muted">{{if (not-eq row.devices null) row.devices "—"}}</td>
+                                            <td class="loconav-settings-url-cell">
+                                                {{#if row.webhookUrl}}
+                                                    <code class="loconav-settings-url" title={{row.webhookUrl}} data-test-loconav-connection-webhook><bdi
+                                                            dir="ltr"
+                                                        >{{row.webhookUrl}}</bdi></code>
+                                                {{else}}
+                                                    <span class="fb-settings-muted">—</span>
+                                                {{/if}}
+                                            </td>
+                                            <td class="fb-settings-table-actions">
+                                                {{#if row.webhookUrl}}
+                                                    <button
+                                                        type="button"
+                                                        class="fb-settings-icon-button"
+                                                        title={{t "loconav.settings.copy-webhook"}}
+                                                        aria-label={{t "loconav.settings.copy-webhook"}}
+                                                        data-test-loconav-copy-connection-webhook
+                                                        {{on "click" (fn this.copy row.webhookUrl)}}
+                                                    >
+                                                        <FaIcon @icon="copy" @size="sm" />
+                                                    </button>
+                                                {{/if}}
+                                                <span class="fb-settings-icon-button loconav-settings-row-chevron" aria-hidden="true"><FaIcon @icon="chevron-right" @size="sm" /></span>
+                                            </td>
+                                        </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    {{else}}
+                        <div class="fb-settings-empty" data-test-loconav-empty>
+                            <span class="fb-settings-empty-title">{{t "loconav.settings.empty-title"}}</span>
+                            <span>{{t "loconav.settings.empty-help"}}</span>
+                            {{#if this.canCreate}}
+                                <Button @type="primary" @size="sm" @icon="plug" @text={{t "loconav.settings.connect"}} @onClick={{this.connect}} data-test-loconav-connect />
+                            {{/if}}
+                        </div>
+                    {{/if}}
+                </:default>
+            </Settings::Section>
+        {{/if}}
+
+        <Settings::Section @title={{t "loconav.settings.credentials"}} @tip={{t "loconav.settings.credentials-help"}}>
+            {{#each this.credentialFields as |field|}}
+                <Settings::Row @label={{field.label}} @sub={{field.placeholder}} data-test-loconav-credential={{field.name}}>
+                    {{#if field.required}}
+                        <span class="fb-settings-tag is-info">{{t "loconav.settings.required"}}</span>
+                    {{else}}
+                        <span class="fb-settings-tag">{{t "loconav.settings.optional"}}</span>
+                    {{/if}}
+                </Settings::Row>
+            {{/each}}
+        </Settings::Section>
 
         {{#if this.webhookUrl}}
-            <div class="space-y-2 rounded-md border border-gray-200 p-4 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Webhook</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-300">
-                    Point LocoNav's alerts and location webhooks at this URL, adding
-                    <code>?telematic=</code>
-                    and the connection's ID so Fleet-Ops can match each delivery to its connection.
-                </p>
-                <div class="flex flex-row items-center space-x-2">
-                    <code class="flex-1 truncate rounded bg-gray-100 px-2 py-1 text-xs dark:bg-gray-800" data-test-loconav-webhook-url>{{this.webhookUrl}}</code>
-                    <button type="button" class="btn btn-default btn-sm" data-test-loconav-copy-webhook {{on "click" this.copyWebhookUrl}}>Copy</button>
-                </div>
-            </div>
+            <Settings::Section @title={{t "loconav.settings.webhook"}} @tip={{t "loconav.settings.webhook-help"}}>
+                <Settings::Row @label={{t "loconav.settings.webhook-url"}} @sub={{this.webhookSub}} @stacked={{true}}>
+                    <div class="loconav-settings-url-field">
+                        <code class="loconav-settings-url" title={{this.webhookUrl}} data-test-loconav-webhook-url>{{this.webhookUrl}}</code>
+                        <button
+                            type="button"
+                            class="fb-settings-icon-button"
+                            title={{t "loconav.settings.copy-webhook"}}
+                            aria-label={{t "loconav.settings.copy-webhook"}}
+                            data-test-loconav-copy-webhook
+                            {{on "click" (fn this.copy this.webhookUrl)}}
+                        >
+                            <FaIcon @icon="copy" @size="sm" />
+                        </button>
+                    </div>
+                </Settings::Row>
+            </Settings::Section>
         {{/if}}
     {{/if}}
-</div>
+</Settings::Page>
