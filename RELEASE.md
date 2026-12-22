@@ -1,13 +1,25 @@
-> v0.1.2 ~ "A much smaller console download"
+> v0.2.0 ~ "LocoNav settings in the window UI"
 
 ---
-## Highlights
+## New
 
-- **The console files no longer carry a copy of the console's translations.** The LocoNav release on the Fleetbase Extensions Registry is now built against Fleetbase v0.9.4 (`@fleetbase/ember-ui` 0.4.7 and `@fleetbase/ember-core` 0.4.3). Until v0.9.4 every extension's ready-built console files held the console's own translations in every language: 7.7 MB (about 2.3 MB compressed) that the console never read, but the browser downloaded the first time LocoNav was opened. That copy is gone, so the first visit loads far less.
+- **LocoNav settings on the console's settings page** (Fleet-Ops › Settings › LocoNav): your LocoNav telematics connections with their status, devices and each connection's webhook URL, the credentials a connection asks for, and how to set up the webhook.
+- **Connect** opens Fleet-Ops' telematics sheet with LocoNav already chosen. While there are no connections, the page shows a single Connect button.
 
-No code changes since v0.1.1.
+---
+## Fixed
+
+- The connections table fits its card: a long name or URL ends in an ellipsis, a webhook URL keeps its connection ID in view, and the status and row actions are never clipped.
+- At phone width the table leaves out the URL and device count.
 
 ---
 ## Upgrading
 
-No changes needed. Update from the Extensions page, or with `flb update`. A Fleetbase that ships LocoNav in its image (`api/extensions`, or `.github/stacks/<stack>/extensions`) requires this version there, updates the lock and deploys.
+- **Requires Fleetbase v0.10.0 or later** (console 0.10, `fleetbase/core-api` ^2.1, `@fleetbase/ember-core` and `@fleetbase/ember-ui` ^0.5.0) **with Fleet-Ops 0.8.0**.
+- No migrations and no configuration changes; existing connections and webhook URLs keep working. Update from the Extensions page, or with `flb update`.
+
+---
+## Need help?
+- [GitHub Discussions](https://github.com/fleetbase/fleetbase/discussions)
+- [Discord](https://discord.gg/HnTqQ6zAVn)
+---
