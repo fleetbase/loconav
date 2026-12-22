@@ -33,7 +33,7 @@
         {{#if this.canList}}
             <Settings::Section @title={{t "loconav.settings.connections"}} @tip={{t "loconav.settings.connections-help"}} @count={{this.rows.length}}>
                 <:actions>
-                    {{#if this.canCreate}}
+                    {{#if (and this.canCreate this.rows.length)}}
                         <Button @size="xs" @icon="plus" @text={{t "loconav.settings.connect"}} @onClick={{this.connect}} data-test-loconav-connect />
                     {{/if}}
                 </:actions>
@@ -53,7 +53,7 @@
                                 <tbody>
                                     {{#each this.rows as |row|}}
                                         <tr class="is-clickable" data-test-loconav-connection={{row.id}} {{on "click" (fn this.open row)}}>
-                                            <td class="is-strong">{{row.name}}</td>
+                                            <td class="is-strong" title={{row.name}}>{{row.name}}</td>
                                             <td><span class="fb-settings-tag {{row.statusTone}}" data-test-loconav-connection-status>{{smart-humanize row.status}}</span></td>
                                             <td class="is-muted">{{if (not-eq row.devices null) row.devices "—"}}</td>
                                             <td class="loconav-settings-url-cell">
@@ -88,7 +88,7 @@
                             <span class="fb-settings-empty-title">{{t "loconav.settings.empty-title"}}</span>
                             <span>{{t "loconav.settings.empty-help"}}</span>
                             {{#if this.canCreate}}
-                                <Button @type="primary" @size="sm" @icon="plug" @text={{t "loconav.settings.connect"}} @onClick={{this.connect}} />
+                                <Button @type="primary" @size="sm" @icon="plug" @text={{t "loconav.settings.connect"}} @onClick={{this.connect}} data-test-loconav-connect />
                             {{/if}}
                         </div>
                     {{/if}}

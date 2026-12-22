@@ -35,13 +35,27 @@
     font-size: 12px;
 }
 
-/* Table cells stay on one line. */
+/* Table cells stay on one line: the table fits its card, and a long name or URL ends in an ellipsis. */
+.fb-settings-table.loconav-settings-table {
+    table-layout: fixed;
+}
+
 .loconav-settings-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.loconav-settings-table td.loconav-settings-url-cell {
-    max-width: 260px;
+.loconav-settings-table th:nth-child(2) {
+    width: 116px;
+}
+
+.loconav-settings-table th:nth-child(3) {
+    width: 76px;
+}
+
+.loconav-settings-table th:nth-child(5) {
+    width: 84px;
 }
 
 .loconav-settings-url {
