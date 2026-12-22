@@ -58,7 +58,9 @@
                                             <td class="is-muted">{{if (not-eq row.devices null) row.devices "—"}}</td>
                                             <td class="loconav-settings-url-cell">
                                                 {{#if row.webhookUrl}}
-                                                    <code class="loconav-settings-url" title={{row.webhookUrl}} data-test-loconav-connection-webhook>{{row.webhookUrl}}</code>
+                                                    <code class="loconav-settings-url" title={{row.webhookUrl}} data-test-loconav-connection-webhook><bdi
+                                                            dir="ltr"
+                                                        >{{row.webhookUrl}}</bdi></code>
                                                 {{else}}
                                                     <span class="fb-settings-muted">—</span>
                                                 {{/if}}
@@ -76,7 +78,7 @@
                                                         <FaIcon @icon="copy" @size="sm" />
                                                     </button>
                                                 {{/if}}
-                                                <span class="fb-settings-icon-button" aria-hidden="true"><FaIcon @icon="chevron-right" @size="sm" /></span>
+                                                <span class="fb-settings-icon-button loconav-settings-row-chevron" aria-hidden="true"><FaIcon @icon="chevron-right" @size="sm" /></span>
                                             </td>
                                         </tr>
                                     {{/each}}

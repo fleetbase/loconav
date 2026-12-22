@@ -47,7 +47,7 @@
 }
 
 .loconav-settings-table th:nth-child(2) {
-    width: 116px;
+    width: 136px;
 }
 
 .loconav-settings-table th:nth-child(3) {
@@ -55,7 +55,11 @@
 }
 
 .loconav-settings-table th:nth-child(5) {
-    width: 84px;
+    width: 104px;
+}
+
+.loconav-settings-table td.fb-settings-table-actions {
+    overflow: visible;
 }
 
 .loconav-settings-url {
@@ -87,10 +91,28 @@
     color: var(--fb-text);
 }
 
-/* At phone width the URL column gives way; each connection's URL is still copied from its row. */
+/* In the table a URL is cut at its start, so each connection's own ID at the end stays in view. */
+.loconav-settings-table .loconav-settings-url {
+    direction: rtl;
+    text-align: left;
+}
+
+/* At phone width the table keeps the name, status and copy: the URL and device count give way
+   (the URL is still copied from its row) and the row itself opens the connection. */
 @container (max-width: 520px) {
+    .loconav-settings-table th:nth-child(3),
+    .loconav-settings-table td:nth-child(3),
     .loconav-settings-table th:nth-child(4),
-    .loconav-settings-table td.loconav-settings-url-cell {
+    .loconav-settings-table td.loconav-settings-url-cell,
+    .loconav-settings-table .loconav-settings-row-chevron {
         display: none;
+    }
+
+    .loconav-settings-table th:nth-child(2) {
+        width: 116px;
+    }
+
+    .loconav-settings-table th:nth-child(5) {
+        width: 60px;
     }
 }
