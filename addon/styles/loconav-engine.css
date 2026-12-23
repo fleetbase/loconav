@@ -1,0 +1,118 @@
+/* Fleet-Ops › Settings › LocoNav: the shared settings page (Settings::Page) plus the
+   provider row, and single-line, truncated webhook URLs. Colours are the console's
+   --fb-* tokens, so light and dark follow the theme. */
+
+.loconav-settings-provider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 16px;
+}
+
+.loconav-settings-provider-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.loconav-settings-provider-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.loconav-settings-provider-name {
+    color: var(--fb-text);
+    font-weight: 600;
+}
+
+.loconav-settings-provider-description {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+/* Table cells stay on one line: the table fits its card, and a long name or URL ends in an ellipsis. */
+.fb-settings-table.loconav-settings-table {
+    table-layout: fixed;
+}
+
+.loconav-settings-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loconav-settings-table th:nth-child(2) {
+    width: 136px;
+}
+
+.loconav-settings-table th:nth-child(3) {
+    width: 76px;
+}
+
+.loconav-settings-table th:nth-child(5) {
+    width: 104px;
+}
+
+.loconav-settings-table td.fb-settings-table-actions {
+    overflow: visible;
+}
+
+.loconav-settings-url {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fb-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loconav-settings-url-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 2px 0 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background-color: var(--fb-subtle);
+}
+
+.loconav-settings-url-field > .loconav-settings-url {
+    flex: 1;
+    color: var(--fb-text);
+}
+
+/* In the table a URL is cut at its start, so each connection's own ID at the end stays in view. */
+.loconav-settings-table .loconav-settings-url {
+    direction: rtl;
+    text-align: left;
+}
+
+/* At phone width the table keeps the name, status and copy: the URL and device count give way
+   (the URL is still copied from its row) and the row itself opens the connection. */
+@container (max-width: 520px) {
+    .loconav-settings-table th:nth-child(3),
+    .loconav-settings-table td:nth-child(3),
+    .loconav-settings-table th:nth-child(4),
+    .loconav-settings-table td.loconav-settings-url-cell,
+    .loconav-settings-table .loconav-settings-row-chevron {
+        display: none;
+    }
+
+    .loconav-settings-table th:nth-child(2) {
+        width: 116px;
+    }
+
+    .loconav-settings-table th:nth-child(5) {
+        width: 60px;
+    }
+}
